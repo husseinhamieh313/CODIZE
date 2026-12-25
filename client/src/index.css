@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+::selection{background:rgba(126,232,196,.3);color:#fff}
+html{scrollbar-width:thin;scrollbar-color:#1f4d3a #0a1712}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#0a1712}::-webkit-scrollbar-thumb{background:#1f4d3a;border-radius:8px;border:2px solid #0a1712}::-webkit-scrollbar-thumb:hover{background:#12a97e}
+html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:84px}
+body{@apply bg-brand-bg text-brand-text antialiased overflow-x-hidden font-body;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{@apply font-display}
+img{max-width:100%}
+@layer components{
+ .wrap{@apply mx-auto w-full max-w-[1180px] px-5}
+ .btn{@apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-transparent px-6 py-3 text-[15px] font-medium transition duration-300 disabled:opacity-60}
+ .btn-primary{@apply bg-brand-grad text-[#04140d] shadow-glow hover:-translate-y-0.5}
+ .btn-ghost{@apply border-brand-accent/40 bg-white/[.03] hover:border-brand-accent/70 hover:bg-brand-accent/10}
+ .kicker{@apply flex items-center gap-2 text-sm text-brand-muted}
+ .kicker::before{content:'';@apply block h-2 w-2 rounded-sm bg-brand-accent}
+ .rule{@apply border-brand-line}
+ .input{@apply w-full rounded-xl border border-brand-line bg-brand-bg/70 px-3.5 py-3 text-[15px] text-brand-text transition focus:border-brand-mint focus:outline-none focus:ring-2 focus:ring-brand-mint/20}
+}
+.text-shimmer{background:linear-gradient(100deg,#7ee8c4 20%,#e9fff6 45%,#3ecfa0 60%,#7ee8c4 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pan 6s ease-in-out infinite}
+.gborder{position:relative}
+.gborder::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(126,232,196,.0),rgba(126,232,196,.55) 50%,rgba(18,169,126,0));background-size:200% 200%;opacity:0;transition:opacity .4s;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:pan 5s ease-in-out infinite}
+.gborder:hover::before{opacity:1}
+.noise{background-image:radial-gradient(rgba(126,232,196,.06) 1px,transparent 1.2px);background-size:3px 3px;mix-blend-mode:overlay}
+.reveal{opacity:0;transform:translateY(26px) scale(.985);filter:blur(6px);transition:opacity .6s var(--ease),transform .6s var(--ease),filter .6s var(--ease)}
+.reveal.in{opacity:1;transform:none;filter:none}
+:root{--ease:cubic-bezier(.33,0,.15,1)}
+.w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(.55em);transition:opacity .55s var(--ease),filter .55s var(--ease),transform .55s var(--ease);transition-delay:calc(var(--i) * 55ms + 80ms)}
+.in .w{opacity:1;filter:none;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none;filter:none}.w{opacity:1;filter:none;transform:none}}
+
+/* --- UI/UX Pro Max pass: keyboard focus, pointer cursor, skip link, pause-on-hover --- */
+:focus-visible{outline:2px solid #7ee8c4;outline-offset:3px;border-radius:6px}
+button,[role=button],[role=tab],summary,label[for]{cursor:pointer}
+.skip{position:fixed;left:16px;top:-80px;z-index:200;padding:12px 18px;border-radius:12px;background:#7ee8c4;color:#04140d;font-weight:600;transition:top .2s}
+.skip:focus{top:max(16px,env(safe-area-inset-top))}
+.pausable:hover .animate-marquee,.pausable:focus-within .animate-marquee{animation-play-state:paused}

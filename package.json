@@ -1,0 +1,15 @@
+{
+  "name": "codize",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix client install && npm --prefix server-demo install",
+    "dev": "concurrently -n api,web \"npm --prefix server-demo run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server-demo start",
+    "dev:real": "concurrently -n api,web \"npm --prefix server-demo run dev:real\" \"npm --prefix client run dev\"",
+    "start:real": "npm --prefix server-demo run start:real"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

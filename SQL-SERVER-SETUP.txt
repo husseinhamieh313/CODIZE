@@ -1,0 +1,31 @@
+CODIZE - run with the REAL database (local SQL Server / SSMS)
+=============================================================
+Start everything:  double-click start-real.bat   (or: npm run dev:real)
+Demo mode still works:  start-dev.bat
+
+ONE-TIME SQL SERVER SETTINGS (SQL Server must accept a username/password login)
+1. SSMS > right-click the server > Properties > Security > choose "SQL Server and Windows Authentication mode" > OK.
+2. SSMS > Security > Logins > sa > Properties: set a password, Status tab: Login = Enabled.
+3. Open "SQL Server Configuration Manager" > SQL Server Network Configuration > Protocols for <your instance>:
+   enable TCP/IP. Then restart the SQL Server service (SQL Server Services > right-click > Restart).
+4. Which kind of server do you have?
+   - Default instance (SSMS shows just your PC name):  DB_SERVER=localhost  DB_PORT=1433
+   - SQL Express (SSMS shows PCNAME\SQLEXPRESS):       DB_SERVER=localhost  DB_INSTANCE=SQLEXPRESS  (delete the DB_PORT line)
+     and make sure the "SQL Server Browser" Windows service is Running.
+
+server-demo\.env  (start-real.bat creates it on first run; these are the lines that matter)
+   DEMO_MODE=false
+   DB_SERVER=localhost
+   DB_PORT=1433
+   DB_USER=sa
+   DB_PASSWORD=<the sa password from step 2>
+   DB_NAME=codize
+   ADMIN_PASSWORD=<your admin dashboard password>
+   SECRET=<any long random text>
+
+The server creates the "codize" database, the tables and the starter content by itself on the first start.
+Success looks like:  "Codize server listening on http://localhost:3000"  then  "Database ready"
+(there must be NO "[DEMO MODE]" text).
+Admin dashboard: http://localhost:5173/admin  with your ADMIN_PASSWORD.
+
+Deploying later: tell Claude where (Azure SQL / Render / etc.) and only the .env values change.

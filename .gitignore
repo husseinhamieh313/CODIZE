@@ -1,0 +1,22 @@
+# node_modules
+# .env
+# uploads/*
+# !uploads/.gitkeep
+# client/node_modules
+
+
+
+
+client/node_modules
+server/node_modules
+client/dist
+.env
+server/.env
+server/uploads/*
+!server/uploads/.gitkeep
+
+# secrets and local data - never commit
+server/env.azure.backup
+*.backup
+.secret
+server-demo/data/
