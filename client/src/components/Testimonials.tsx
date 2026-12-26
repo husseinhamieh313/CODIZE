@@ -27,11 +27,11 @@ export default function Testimonials() {
         {testimonials.map((t, i) => (
           <Reveal key={i} delay={i * 60}>
             <figure className="gborder group relative h-full overflow-hidden rounded-2xl border border-brand-line bg-gradient-to-b from-brand-surface/80 to-brand-surface/30 p-6 transition duration-300 hover:-translate-y-1.5">
-              <span aria-hidden className="absolute -top-3 right-4 select-none font-display text-[110px] leading-none text-brand-mint/[.08] transition duration-500 group-hover:text-brand-mint/20">&ldquo;</span>
+              <span aria-hidden className="absolute -top-3 right-4 select-none font-display text-[110px] leading-none text-brand-violet/25 transition duration-500 group-hover:text-brand-violet/45">&ldquo;</span>
               <div className="mb-4 flex gap-0.5 text-brand-accent" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map(n => <Star key={n} size={14} fill="currentColor" />)}</div>
               <blockquote className="relative text-[15px] leading-relaxed text-brand-text">{t.quote}</blockquote>
               <figcaption className="mt-5 flex items-center gap-3 border-t border-brand-line pt-4 text-sm text-brand-muted">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-grad font-display font-semibold text-[#04140d]">{(t.name || '?').trim().charAt(0).toUpperCase()}</span>
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full font-display font-semibold ${i % 3 === 1 ? 'bg-violet-grad text-white' : 'bg-brand-grad text-[#04140d]'}`}>{(t.name || '?').trim().charAt(0).toUpperCase()}</span>
                 <span><b className="block text-brand-text">{t.name}</b>{[t.position, t.company].filter(Boolean).join(', ')}</span>
               </figcaption>
             </figure>

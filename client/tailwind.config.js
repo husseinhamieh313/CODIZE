@@ -4,8 +4,8 @@ export default {
   theme: { extend: {
     fontFamily: { display: ['"Space Grotesk"', 'sans-serif'], body: ['Inter', 'sans-serif'] },
     colors: { brand: { bg: '#0a1712', surface: '#10241b', surface2: '#142e22', emerald: '#12a97e', moss: '#1f4d3a', mint: '#7ee8c4', accent: '#A78BFA', violet: '#8B5CF6', text: '#e9f5ef', muted: '#7fa895', line: 'rgba(126,232,196,.14)' } },
-    backgroundImage: { 'brand-grad': 'linear-gradient(120deg,#12a97e,#3ecfa0 55%,#7ee8c4)' },
-    boxShadow: { glow: '0 16px 44px -18px rgba(18,169,126,.5)' },
+    backgroundImage: { 'brand-grad': 'linear-gradient(120deg,#12a97e,#3ecfa0 55%,#7ee8c4)', 'violet-grad': 'linear-gradient(120deg,#6d3fd9,#8b5cf6 55%,#a78bfa)', 'duo-line': 'linear-gradient(90deg,#3ecfa0,#8b5cf6)' },
+    boxShadow: { glow: '0 16px 44px -18px rgba(18,169,126,.5)', duo: '-8px 14px 36px -18px rgba(18,169,126,.65), 12px 14px 36px -16px rgba(139,92,246,.6)', violet: '0 10px 30px -10px rgba(139,92,246,.8)' },
     transitionTimingFunction: { DEFAULT: 'cubic-bezier(.33,0,.15,1)' },
     keyframes: {
       float: { '50%': { transform: 'translate(20px,-20px)' } },

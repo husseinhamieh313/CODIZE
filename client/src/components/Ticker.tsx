@@ -10,7 +10,7 @@ export function Ticker() {
         {row.map((w, i) => (
           <span key={i} className="flex items-center gap-10">
             <span className={i % 2 ? 'text-brand-mint/90' : 'text-transparent [-webkit-text-stroke:1px_rgba(126,232,196,.45)]'}>{w}</span>
-            <svg width="28" height="28" viewBox="0 0 24 24" className="shrink-0 animate-spin-slow text-brand-emerald"><path fill="currentColor" d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" /></svg>
+            <svg width="28" height="28" viewBox="0 0 24 24" className={`shrink-0 animate-spin-slow ${i % 2 ? 'text-brand-violet' : 'text-brand-emerald'}`}><path fill="currentColor" d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" /></svg>
           </span>
         ))}
       </div>

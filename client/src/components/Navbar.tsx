@@ -36,7 +36,7 @@ export default function Navbar() {
           {visible.map(n => (
             <a key={n.href} href={n.href} className={`group relative inline-flex min-h-[44px] items-center text-sm transition hover:text-brand-mint ${active === n.href ? 'text-brand-accent' : 'text-brand-muted'}`}>
               {n.label}
-              <span className={`absolute bottom-2 left-0 h-px bg-brand-accent transition-all duration-300 group-hover:w-full ${active === n.href ? 'w-full' : 'w-0'}`} />
+              <span className={`absolute bottom-2 left-0 h-0.5 rounded-full bg-duo-line transition-all duration-300 group-hover:w-full ${active === n.href ? 'w-full' : 'w-0'}`} />
             </a>
           ))}
         </nav>

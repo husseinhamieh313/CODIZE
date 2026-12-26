@@ -8,7 +8,7 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 
 /* --- Bold pass: a light "paper" panel for Contact, ink-on-paper form fields --- */
 :root{--paper:#e6f4ec;--ink:#0a1712;--ink-soft:#35514a;--ink-accent:#6d3fd9}
-.paper{background:var(--paper);color:var(--ink);color-scheme:light}
+.paper{background:radial-gradient(720px 520px at 100% 0,rgba(139,92,246,.2),transparent 70%),var(--paper);color:var(--ink);color-scheme:light}
 .paper :focus-visible{outline-color:var(--ink)}
 .paper-input{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(10,23,18,.35);padding:10px 0 10px;font-size:16px;color:var(--ink);border-radius:0;transition:border-color .25s var(--ease)}
 .paper-input:hover{border-bottom-color:rgba(10,23,18,.65)}

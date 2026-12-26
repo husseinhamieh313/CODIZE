@@ -60,7 +60,7 @@ export default function Technologies() {
             <div key={g.group} className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {g.items.map((t, i) => (
                 <div key={t} className="animate-rise" style={{ animationDelay: `${i * 70}ms` }}>
-                  <TiltCard className="gborder group flex h-full items-center gap-4 rounded-2xl border border-brand-line bg-gradient-to-br from-brand-surface to-brand-surface/30 p-4 hover:border-brand-accent/50">
+                  <TiltCard className="gborder group flex h-full items-center gap-4 rounded-2xl border border-brand-line bg-gradient-to-br from-brand-surface to-brand-surface/30 p-4 hover:border-brand-violet/60">
                     <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-brand-line bg-brand-bg/70 transition duration-300 group-hover/tilt:border-white/20">
                       <Logo name={t} />
                     </span>

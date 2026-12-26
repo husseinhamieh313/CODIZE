@@ -18,7 +18,7 @@ function DrawLine() {
   return (
     <div
       ref={ref}
-      className={`absolute left-[28px] top-0 h-full w-0.5 origin-top bg-gradient-to-b from-brand-emerald to-transparent opacity-50 transition-transform duration-[1400ms] ease-out lg:left-[5%] lg:right-[5%] lg:top-7 lg:h-0.5 lg:w-auto lg:origin-left lg:bg-gradient-to-r lg:from-transparent lg:via-brand-emerald lg:to-transparent ${on ? 'scale-y-100 lg:scale-x-100' : 'scale-y-0 lg:scale-y-100 lg:scale-x-0'}`}
+      className={`absolute left-[28px] top-0 h-full w-0.5 origin-top bg-gradient-to-b from-brand-emerald to-brand-violet opacity-60 transition-transform duration-[1400ms] ease-out lg:left-[5%] lg:right-[5%] lg:top-7 lg:h-0.5 lg:w-auto lg:origin-left lg:bg-gradient-to-r lg:from-brand-emerald lg:to-brand-violet ${on ? 'scale-y-100 lg:scale-x-100' : 'scale-y-0 lg:scale-y-100 lg:scale-x-0'}`}
     />
   )
 }
@@ -32,7 +32,7 @@ export default function Process() {
         {process.map((s, i) => (
           <Reveal key={i} delay={i * 90}>
             <div className="relative flex gap-5 lg:block lg:text-center">
-              <div className="relative z-10 grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full border-2 border-brand-accent/70 bg-brand-bg font-mono font-bold text-brand-accent shadow-[0_0_0_6px_#0a1712] transition duration-300 hover:scale-110 hover:shadow-[0_0_0_6px_#0a1712,0_0_30px_rgba(126,232,196,.45)] lg:mx-auto lg:mb-5"><span aria-hidden className="absolute inset-0 animate-pulsering rounded-full border border-brand-mint/50" style={{ animationDelay: `${i * 0.6}s` }} />{String(i + 1).padStart(2, '0')}</div>
+              <div className={`relative z-10 grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full font-mono font-bold ${i === process.length - 1 ? 'bg-violet-grad text-white shadow-[0_0_0_6px_#0a1712,0_0_34px_rgba(139,92,246,.45)]' : 'duo-ring text-brand-mint shadow-[0_0_0_6px_#0a1712]'} transition duration-300 hover:scale-110 hover:shadow-[0_0_0_6px_#0a1712,0_0_30px_rgba(139,92,246,.5)] lg:mx-auto lg:mb-5`}><span aria-hidden className="absolute inset-0 animate-pulsering rounded-full border border-brand-violet/40" style={{ animationDelay: `${i * 0.6}s` }} />{String(i + 1).padStart(2, '0')}</div>
               <div><h3 className="mb-1.5 text-lg font-semibold">{s.title}</h3><p className="text-sm text-brand-muted">{s.description}</p></div>
             </div>
           </Reveal>

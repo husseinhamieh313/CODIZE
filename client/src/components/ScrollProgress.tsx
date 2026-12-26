@@ -13,5 +13,5 @@ export function ScrollProgress() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  return <div className="fixed left-0 top-0 z-[60] h-[3px] bg-brand-grad transition-[width] duration-150 ease-out" style={{ width: `${pct}%` }} />
+  return <div className="fixed left-0 top-0 z-[60] h-[3px] bg-duo-line transition-[width] duration-150 ease-out" style={{ width: `${pct}%` }} />
 }
