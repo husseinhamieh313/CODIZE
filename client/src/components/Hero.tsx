@@ -27,10 +27,10 @@ export default function Hero() {
   return (
     <section id="home" className="relative flex min-h-[100svh] flex-col overflow-hidden pt-[104px]">
       <div ref={orb1} aria-hidden className="pointer-events-none absolute -right-32 top-10 h-[560px] w-[560px] animate-float rounded-full bg-brand-emerald/20 blur-[120px]" />
-      <div aria-hidden className="pointer-events-none absolute -left-24 bottom-10 h-[420px] w-[420px] animate-float rounded-full bg-brand-violet/20 blur-[120px] [animation-delay:-5s]" />
+      <div aria-hidden className="pointer-events-none absolute -left-24 bottom-10 h-[420px] w-[420px] animate-float rounded-full bg-brand-violet/25 blur-[120px] [animation-delay:-5s]" />
       <div className="wrap relative grid flex-1 items-center gap-6 pb-8 pt-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,.7fr)] lg:gap-4">
         <div className="relative z-10">
-          <p className="mb-6 flex animate-in items-center gap-3 text-[15px] text-brand-muted"><span aria-hidden className="h-px w-10 bg-brand-accent" />{hero.eyebrow}</p>
+          <p className="mb-6 flex animate-in items-center gap-3 text-[15px] text-brand-muted"><span aria-hidden className="h-px w-10 bg-duo-line" />{hero.eyebrow}</p>
           <h1 className="text-[clamp(36px,5.3vw,72px)] font-semibold leading-[.98] tracking-[-.035em] [overflow-wrap:break-word]">
             {words.map((w, i) => <span key={i} className="mr-[.22em] inline-block animate-rise" style={{ animationDelay: `${150 + i * 90}ms` }}>{w}</span>)}
             <span className="inline-block animate-rise" style={{ animationDelay: `${150 + words.length * 90}ms` }}><Highlight text={hero.highlight} /></span>

@@ -15,5 +15,5 @@ export function CursorGlow() {
     raf = requestAnimationFrame(tick)
     return () => { removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
   }, [])
-  return <div ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[1] hidden h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(126,232,196,.09),transparent_65%)] md:block" />
+  return <div ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[1] hidden h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(126,232,196,.08),rgba(139,92,246,.05)_40%,transparent_65%)] md:block" />
 }

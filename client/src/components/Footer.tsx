@@ -9,14 +9,14 @@ export default function Footer() {
   const cols = ['1.6fr', f.showNav && '1fr', f.showServices && '1fr', extra.length > 0 && '1fr', f.showContact && '1.2fr'].filter(Boolean).join(' ')
   return (
     <footer className="relative overflow-hidden border-t border-brand-line bg-[#04100b] pb-7 pt-16">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-px animate-pan bg-gradient-to-r from-transparent via-brand-mint to-transparent bg-[length:200%_100%]" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,#3ecfa0_30%,#8b5cf6_70%,transparent)]" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-10 select-none text-center font-display text-[clamp(90px,22vw,300px)] font-bold leading-none tracking-tight text-brand-mint/[.035]">{site.name}</div>
       <div className="wrap relative">
         <div className="grid gap-9 sm:grid-cols-2 lg:[grid-template-columns:var(--cols)]" style={{ '--cols': cols } as React.CSSProperties}>
           <div>
             <a href="#home" className="flex items-center gap-2.5 font-display text-lg font-semibold"><img src={assetUrl(site.logo)} alt={`${site.name} logo`} className="h-9 w-9 rounded-[10px]" />{site.name}</a>
             <p className="mt-3.5 max-w-xs text-sm text-brand-muted">{site.blurb}</p>
-            <div className="mt-4 flex gap-2.5">{site.social.map(s => { const I = getSocialIcon(s.label); return <a key={s.title} href={s.url} aria-label={s.title} className="grid h-11 w-11 place-items-center rounded-[10px] border border-brand-line text-brand-muted transition hover:border-brand-mint hover:text-brand-mint"><I size={17} /></a> })}</div>
+            <div className="mt-4 flex gap-2.5">{site.social.map(s => { const I = getSocialIcon(s.label); return <a key={s.title} href={s.url} aria-label={s.title} className="grid h-11 w-11 place-items-center rounded-[10px] border border-brand-line text-brand-muted transition hover:border-brand-violet hover:text-brand-accent"><I size={17} /></a> })}</div>
           </div>
           {f.showNav && <div><h4 className={h}>{f.navTitle}</h4><ul className="grid gap-0">{nav.map(n => <li key={n.href}><a className={l} href={n.href}>{n.label}</a></li>)}</ul></div>}
           {f.showServices && <div><h4 className={h}>{f.servicesTitle}</h4><ul className="grid gap-0">{services.map(s => <li key={s.title}><a className={l} href="#services">{s.title}</a></li>)}</ul></div>}

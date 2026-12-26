@@ -16,8 +16,8 @@ export default function WhyChooseUs() {
           {stats.map((s, i) => (
             <Reveal key={i} delay={i * 60}>
               <div className="gborder group relative overflow-hidden rounded-2xl border border-brand-line bg-brand-surface/60 p-5 transition duration-300 hover:-translate-y-1">
-                <span aria-hidden className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-brand-emerald/20 blur-2xl transition duration-500 group-hover:bg-brand-mint/30" />
-                <div className="relative font-display text-4xl font-semibold text-shimmer"><CountUp to={s.value} />{s.suffix}</div>
+                <span aria-hidden className={`absolute -right-6 -top-6 h-24 w-24 rounded-full blur-2xl transition duration-500 ${i % 3 ? 'bg-brand-violet/35 group-hover:bg-brand-violet/50' : 'bg-brand-emerald/20 group-hover:bg-brand-mint/30'}`} />
+                <div className="relative font-display text-4xl font-semibold"><span className="text-shimmer"><CountUp to={s.value} /></span><span className="text-brand-accent">{s.suffix}</span></div>
                 <div className="mt-1 text-sm text-brand-muted">{s.label}</div>
               </div>
             </Reveal>

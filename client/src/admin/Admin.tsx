@@ -93,7 +93,7 @@ function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)) }
 
 /* ───────────────────────────── building blocks ───────────────────────────── */
 
-const ib = 'inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-line bg-brand-bg px-3 text-sm text-brand-muted transition hover:border-brand-mint/50 hover:text-brand-text disabled:opacity-40'
+const ib = 'inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-line bg-brand-bg px-3 text-sm text-brand-muted transition hover:border-brand-violet/60 hover:text-brand-text disabled:opacity-40'
 const card = 'rounded-2xl border border-brand-line bg-brand-surface/50'
 
 function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -160,7 +160,7 @@ function FieldGrid({ obj, fields, onChange }: { obj: Row; fields: F[]; onChange:
 function Panel({ title, desc, children, className = '' }: { title: string; desc?: string; children: ReactNode; className?: string }) {
   return (
     <section className={`${card} mb-5 ${className}`}>
-      <header className="border-b border-brand-line px-6 py-4"><h2 className="font-display text-base font-semibold">{title}</h2>{desc && <p className="mt-0.5 text-sm text-brand-muted">{desc}</p>}</header>
+      <header className="relative border-b border-brand-line px-6 py-4 after:absolute after:-bottom-px after:left-6 after:h-px after:w-14 after:bg-duo-line after:content-['']"><h2 className="font-display text-base font-semibold">{title}</h2>{desc && <p className="mt-0.5 text-sm text-brand-muted">{desc}</p>}</header>
       <div className="p-6">{children}</div>
     </section>
   )
@@ -197,12 +197,12 @@ function ListEditor({ items, cfg, onChange, fields = cfg.fields, noun = cfg.noun
       {rows.map(({ r, i, title, sub }) => {
         const isOpen = open.has(i)
         return (
-          <div key={i} className={`mb-2.5 overflow-hidden rounded-xl border bg-brand-surface/50 transition-colors duration-200 ${isOpen ? 'border-brand-mint/30' : 'border-brand-line hover:border-brand-line/100'}`}>
+          <div key={i} className={`mb-2.5 overflow-hidden rounded-xl border bg-brand-surface/50 transition-colors duration-200 ${isOpen ? 'border-brand-violet/50 shadow-[inset_3px_0_0_#8b5cf6]' : 'border-brand-line hover:border-brand-violet/40'}`}>
             <div className="flex items-center gap-3 pr-4">
               <button type="button" aria-expanded={isOpen} aria-controls={`item-${i}`} onClick={() => flip(i)} className="flex min-h-[58px] min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-brand-mint/10 font-display text-xs font-semibold text-brand-mint">{i + 1}</span>
+                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md font-display text-xs font-semibold ${isOpen ? 'bg-violet-grad text-white' : 'bg-brand-mint/10 text-brand-mint'}`}>{i + 1}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{title || `Untitled ${noun}`}</span>{sub && <span className="block truncate text-xs text-brand-muted">{sub}</span>}</span>
-                <ChevronDown size={18} className={`shrink-0 text-brand-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={18} className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brand-accent' : 'text-brand-muted'}`} />
               </button>
               {toggle && <Switch checked={!!r[toggle]} onChange={v => set(i, toggle, v)} label={`${title || noun} visible on website`} />}
             </div>
@@ -219,7 +219,7 @@ function ListEditor({ items, cfg, onChange, fields = cfg.fields, noun = cfg.noun
           </div>
         )
       })}
-      {!fixed && <button type="button" onClick={add} className="mt-1 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-line text-sm text-brand-muted transition hover:border-brand-mint/50 hover:text-brand-mint"><Plus size={16} />Add {noun}</button>}
+      {!fixed && <button type="button" onClick={add} className="mt-1 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-violet/40 text-sm text-brand-muted transition hover:border-brand-violet hover:bg-brand-violet/[.06] hover:text-brand-accent"><Plus size={16} />Add {noun}</button>}
     </div>
   )
 }
@@ -232,10 +232,10 @@ function Empty({ icon: Icon, title, text }: { icon: typeof Inbox; title: string;
 function Messages({ list, reload }: { list: Message[]; reload: () => void }) {
   const [armed, setArmed] = useState<number | null>(null)
   if (!list.length) return <Empty icon={Inbox} title="No messages yet" text="Messages sent from your contact form will show up here." />
-  return <div>{list.map(m => (
+  return <div>{list.map((m, i) => (
     <article key={m.id} className={`${card} mb-3 p-5`}>
       <div className="flex items-start gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-mint/10 font-display font-semibold text-brand-mint">{(m.name || '?').slice(0, 1).toUpperCase()}</div>
+        <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full font-display font-semibold ${i % 2 ? 'bg-brand-violet/20 text-brand-accent' : 'bg-brand-mint/10 text-brand-mint'}`}>{(m.name || '?').slice(0, 1).toUpperCase()}</div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3"><b>{m.name}</b><small className="text-brand-muted">{new Date(m.date).toLocaleString()}</small></div>
           <div className="mt-0.5 flex flex-wrap gap-x-4 text-sm"><a className="text-brand-mint hover:underline" href={`mailto:${m.email}`}>{m.email}</a>{m.phone && <a className="text-brand-mint hover:underline" href={`tel:${m.phone}`}>{m.phone}</a>}</div>
@@ -253,7 +253,7 @@ function TestimonialRequests({ list, reload, onApproved }: { list: TestimonialSu
   const [busy, setBusy] = useState<number | null>(null)
   if (!list.length) return <Empty icon={Star} title="No requests waiting" text="When a visitor submits a testimonial, you can approve or dismiss it here." />
   return <div>{list.map(t => (
-    <article key={t.id} className={`${card} mb-3 p-5`}>
+    <article key={t.id} className={`${card} mb-3 p-5 shadow-[inset_3px_0_0_rgba(139,92,246,.7)]`}>
       <p className="leading-relaxed">“{t.quote}”</p>
       <p className="mt-2 text-sm text-brand-muted">{t.name}{t.position && `, ${t.position}`}{t.company && `, ${t.company}`}</p>
       <p className="text-xs text-brand-muted">{new Date(t.date).toLocaleString()}</p>
@@ -286,8 +286,11 @@ function Login({ onDone }: { onDone: () => void }) {
     setBusy(false)
   }
   return (
-    <div className="grid min-h-screen place-items-center px-4">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-xl border border-brand-line bg-brand-surface p-8">
+    <div className="relative grid min-h-screen place-items-center overflow-hidden px-4">
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-[85%] -translate-y-[70%] rounded-full bg-brand-emerald/20 blur-[110px]" />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-[15%] -translate-y-[30%] rounded-full bg-brand-violet/25 blur-[110px]" />
+      <form onSubmit={submit} className="relative w-full max-w-sm overflow-hidden rounded-xl border border-brand-line bg-brand-surface p-8">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-duo-line" />
         <div className="mb-6 flex flex-col items-center text-center">
           <img src="/logo.png" alt="Codize logo" className="mb-4 h-14 w-14" />
           <h1 className="font-display text-xl font-semibold">Admin sign in</h1>
@@ -316,23 +319,25 @@ function Overview({ data, msgs, reqs, goTo, demo }: { data: Content; msgs: Messa
   const quick = [{ id: 'hero', t: 'Edit the hero' }, { id: 'footer', t: 'Edit the footer' }, { id: 'general', t: 'Change contact details' }, { id: 'projects', t: 'Add a project' }, { id: 'sections', t: 'Show or hide sections' }]
   return (
     <div>
-      <section className={`${card} mb-5 p-6`}>
+      <section className={`${card} relative mb-5 overflow-hidden p-6`}>
+        <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-violet/25 blur-3xl" />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-duo-line opacity-70" />
         <h2 className="font-display text-lg font-semibold">{todo ? 'You have things to review' : "You're all caught up"}</h2>
         <p className="mt-1 text-sm text-brand-muted">{todo ? 'New activity from your website is waiting in the inbox.' : 'No new messages or testimonial requests. Pick a section on the left to edit your site.'}</p>
-        {todo > 0 && <div className="mt-4 flex flex-wrap gap-3">
+        {todo > 0 && <div className="relative mt-4 flex flex-wrap gap-3">
           {msgs.length > 0 && <button className={`${ib} !border-brand-mint/40 !text-brand-mint`} onClick={() => goTo('messages')}><Inbox size={15} />{msgs.length} message{msgs.length === 1 ? '' : 's'}</button>}
-          {reqs.length > 0 && <button className={`${ib} !border-brand-mint/40 !text-brand-mint`} onClick={() => goTo('testimonial-requests')}><Star size={15} />{reqs.length} testimonial request{reqs.length === 1 ? '' : 's'}</button>}
+          {reqs.length > 0 && <button className={`${ib} !border-brand-violet/60 !text-brand-accent`} onClick={() => goTo('testimonial-requests')}><Star size={15} />{reqs.length} testimonial request{reqs.length === 1 ? '' : 's'}</button>}
         </div>}
         {demo && <p className="mt-4 text-sm text-brand-accent">{DEMO_NOTE}</p>}
       </section>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(s => <button key={s.id} onClick={() => goTo(s.id)} className={`${card} p-5 text-left transition duration-200 hover:border-brand-mint/40`}><div className="font-display text-3xl font-semibold">{s.value}</div><div className="text-sm text-brand-muted">{s.label}</div></button>)}
+        {stats.map((s, i) => <button key={s.id} onClick={() => goTo(s.id)} className={`${card} relative overflow-hidden p-5 text-left transition duration-200 hover:border-brand-violet/60`}><span aria-hidden className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl ${i % 2 ? 'bg-brand-violet/35' : 'bg-brand-emerald/25'}`} /><div className="font-display text-3xl font-semibold">{s.value}</div><div className="text-sm text-brand-muted">{s.label}</div></button>)}
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Latest messages" className="!mb-0">
-          {msgs.length ? <ul className="grid gap-1">{msgs.slice(0, 4).map(m => <li key={m.id}><button onClick={() => goTo('messages')} className="w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5"><span className="block truncate text-sm font-medium">{m.name}</span><span className="block truncate text-xs text-brand-muted">{m.message}</span></button></li>)}</ul> : <p className="text-sm text-brand-muted">No messages yet.</p>}
+        <Panel title="Latest messages" className="min-w-0 !mb-0">
+          {msgs.length ? <ul className="grid gap-1">{msgs.slice(0, 4).map(m => <li key={m.id} className="min-w-0"><button onClick={() => goTo('messages')} className="w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5"><span className="block truncate text-sm font-medium">{m.name}</span><span className="block truncate text-xs text-brand-muted">{m.message}</span></button></li>)}</ul> : <p className="text-sm text-brand-muted">No messages yet.</p>}
         </Panel>
-        <Panel title="Quick actions" className="!mb-0">
+        <Panel title="Quick actions" className="min-w-0 !mb-0">
           <ul className="grid gap-1">{quick.map(a => <li key={a.id + a.t}><button onClick={() => goTo(a.id)} className="w-full rounded-lg px-2 py-2.5 text-left text-sm transition hover:bg-white/5 hover:text-brand-mint">{a.t}</button></li>)}</ul>
         </Panel>
       </div>
@@ -357,10 +362,10 @@ function Sidebar({ tab, setTab, onLogout, mobile, badges, dirtyTabs }: { tab: st
             {g.label !== 'Overview' && <p className="mb-1 px-3 text-xs font-medium text-brand-muted/80">{g.label}</p>}
             <div className="space-y-0.5">{g.items.map(({ id, t, icon: Icon }) => (
               <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}
-                className={`flex min-h-[38px] w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm transition ${tab === id ? 'bg-brand-mint/10 text-brand-mint' : 'text-brand-muted hover:bg-white/5 hover:text-brand-text'}`}>
+                className={`flex min-h-[38px] w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm transition ${tab === id ? 'bg-gradient-to-r from-brand-mint/[.12] to-brand-violet/25 text-brand-mint shadow-[inset_2px_0_0_#8b5cf6]' : 'text-brand-muted hover:bg-white/5 hover:text-brand-text'}`}>
                 <Icon size={17} className="shrink-0" /><span className="flex-1">{t}</span>
                 {dirtyTabs.has(id) && <span title="Unsaved changes" aria-label="Unsaved changes" className="h-2 w-2 rounded-full bg-amber-300" />}
-                {!!badges[id] && <span className="grid min-w-[20px] place-items-center rounded-full bg-brand-accent px-1.5 text-xs font-semibold text-[#120a2a]">{badges[id]}</span>}
+                {!!badges[id] && <span className="grid min-w-[20px] place-items-center rounded-full bg-violet-grad px-1.5 text-xs font-semibold text-white">{badges[id]}</span>}
               </button>
             ))}</div>
           </div>
@@ -368,7 +373,7 @@ function Sidebar({ tab, setTab, onLogout, mobile, badges, dirtyTabs }: { tab: st
       </nav>
       {!mobile && (
         <div className="space-y-0.5 border-t border-brand-line pt-3">
-          <button onClick={() => setTab('password')} aria-current={tab === 'password' ? 'page' : undefined} className={`flex min-h-[38px] w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm transition ${tab === 'password' ? 'bg-brand-mint/10 text-brand-mint' : 'text-brand-muted hover:bg-white/5 hover:text-brand-text'}`}><Lock size={17} />Password</button>
+          <button onClick={() => setTab('password')} aria-current={tab === 'password' ? 'page' : undefined} className={`flex min-h-[38px] w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm transition ${tab === 'password' ? 'bg-gradient-to-r from-brand-mint/[.12] to-brand-violet/25 text-brand-mint shadow-[inset_2px_0_0_#8b5cf6]' : 'text-brand-muted hover:bg-white/5 hover:text-brand-text'}`}><Lock size={17} />Password</button>
           <a href="/" className="flex min-h-[38px] items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-brand-muted hover:bg-white/5 hover:text-brand-text"><ExternalLink size={17} />View site</a>
           <button onClick={onLogout} className="flex min-h-[38px] w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm text-brand-muted hover:bg-white/5 hover:text-brand-text"><LogOut size={17} />Log out</button>
         </div>
@@ -481,7 +486,7 @@ export default function Admin() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-brand-line bg-brand-bg/90 px-4 py-3 backdrop-blur md:px-8">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center after:absolute after:-bottom-px after:left-0 after:h-px after:w-full after:bg-duo-line after:opacity-60 after:content-[''] gap-x-3 gap-y-2 border-b border-brand-line bg-brand-bg/90 px-4 py-3 backdrop-blur md:px-8">
           <button className="grid h-10 w-10 place-items-center rounded-lg border border-brand-line md:hidden" onClick={() => setMobileNavOpen(v => !v)} aria-label="Menu" aria-expanded={mobileNavOpen}><MenuIcon size={18} /></button>
           <div className="min-w-0">
             {group && tab !== 'overview' && <p className="text-xs text-brand-muted">{group.label}</p>}

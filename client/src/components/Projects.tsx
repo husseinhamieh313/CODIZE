@@ -4,7 +4,7 @@ import { Reveal } from './Reveal'
 import { Mockup } from './Mockup'
 import { useContent } from '../content'
 import { assetUrl } from '../lib/assets'
-const TINTS = ['from-brand-emerald/35', 'from-brand-mint/25', 'from-brand-moss/80']
+const TINTS = ['from-brand-emerald/35', 'from-brand-violet/35', 'from-brand-moss/80']
 /** Compact project cards: a short preview on top, name, one-line summary, tech, link. */
 export default function Projects() {
   const { projects } = useContent()
@@ -14,7 +14,7 @@ export default function Projects() {
         {projects.map((p, i) => (
           <li key={i}>
             <Reveal delay={i * 60} className="h-full">
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-brand-surface transition duration-300 hover:-translate-y-1 hover:border-brand-mint/40">
+              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-brand-surface transition duration-300 hover:-translate-y-1 hover:border-brand-violet/60">
                 <a href={p.url || '#contact'} tabIndex={-1} aria-hidden className="block overflow-hidden border-b border-brand-line">
                   <div className={`relative flex h-44 items-center justify-center bg-gradient-to-br ${TINTS[i % 3]} to-brand-surface`}>
                     {p.image

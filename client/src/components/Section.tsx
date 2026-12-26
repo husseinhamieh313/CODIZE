@@ -16,7 +16,7 @@ export function Section({ id, className = '', children }: { id: string; classNam
         <Reveal>
           <div className="flex items-center gap-4">
             <span className="font-mono text-xs text-brand-mint/70">{num}</span>
-            <span className="h-px w-12 bg-gradient-to-r from-brand-mint to-transparent" />
+            <span className="h-px w-12 bg-gradient-to-r from-brand-mint via-brand-violet to-transparent" />
             <p className="kicker">{s?.eyebrow}</p>
           </div>
           <h2 className="mb-4 mt-2 max-w-2xl text-[clamp(26px,4vw,42px)] font-semibold leading-[1.15] tracking-tight">
