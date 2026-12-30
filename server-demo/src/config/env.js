@@ -11,6 +11,15 @@ try {
 } catch { /* no .env file */ }
 
 const e = process.env
+// Values that were ever printed in this (public) repository or are trivially guessable. They are never accepted:
+// anyone can read them on GitHub.
+const PUBLIC_PASSWORDS = ['codize-demo-2026', 'changeme', 'change-me', 'password', 'admin', 'admin123', 'codize', '12345678', '123456789012']
+const PUBLIC_SECRETS = ['long-random-string', 'any long random text', '<any long random text>', 'secret', 'changeme', 'change-me']
+const MIN_PASSWORD = 12
+const passwordProblem = pw => (PUBLIC_PASSWORDS.includes(String(pw).toLowerCase()) ? 'This password is public or too common. Choose another one.'
+  : String(pw).length < MIN_PASSWORD ? `Password must be at least ${MIN_PASSWORD} characters` : String(pw).length > 200 ? 'Password is too long' : '')
+const envPasswordOk = !!e.ADMIN_PASSWORD && !passwordProblem(e.ADMIN_PASSWORD)
+const envSecretOk = !!e.SECRET && e.SECRET.length >= 16 && !PUBLIC_SECRETS.includes(e.SECRET.toLowerCase())
 // DEMO_MODE=true: run with NO SQL database at all. Data lives in a JSON file (see demo/store.js).
 const demoMode = ['true', '1', 'yes'].includes(String(e.DEMO_MODE || '').trim().toLowerCase())
 const config = {
@@ -43,11 +52,17 @@ const config = {
     retries: Number(e.DB_CONNECT_RETRIES) || 4,
     retryDelayMs: Number(e.DB_RETRY_DELAY_MS) || 15000,
   },
-  // Demo mode with no ADMIN_PASSWORD gets a random one (printed once to the logs when the admin account is
-  // first created) rather than a guessable default.
-  adminPassword: e.ADMIN_PASSWORD || (demoMode ? crypto.randomBytes(9).toString('base64url') : 'changeme'),
-  adminPasswordGenerated: !e.ADMIN_PASSWORD && demoMode,
-  secret: e.SECRET || crypto.randomBytes(32).toString('hex'),
+  // No (or a weak/public) ADMIN_PASSWORD: a random one is generated, and printed once in the server window only if
+  // it is actually used. There is no default password.
+  adminPassword: envPasswordOk ? e.ADMIN_PASSWORD : crypto.randomBytes(12).toString('base64url'),
+  adminPasswordGenerated: !envPasswordOk,
+  resetAdmin: e.RESET_ADMIN === 'true', // set by `npm run reset-admin`
+  publicPasswords: PUBLIC_PASSWORDS,
+  passwordProblem,
+  secret: envSecretOk ? e.SECRET : crypto.randomBytes(32).toString('hex'),
+  // How many reverse proxies sit in front of this server. 0 = visitors connect directly, so the X-Forwarded-For
+  // header is ignored (otherwise a bot could fake a new IP on every request and bypass every limit).
+  trustProxy: e.TRUST_PROXY !== undefined && e.TRUST_PROXY !== '' ? Number(e.TRUST_PROXY) || 0 : (e.RENDER || e.NODE_ENV === 'production') ? 1 : 0,
   // UPLOAD_DIR lets you point uploads at a persistent disk/volume on hosts that wipe the app folder on redeploy.
   uploadDir: e.UPLOAD_DIR || path.join(__dirname, '..', '..', 'uploads'),
   clientDist: path.join(__dirname, '..', '..', '..', 'client', 'dist'),
@@ -72,6 +87,6 @@ const config = {
 }
 if (!/^[\w-]+$/.test(config.db.name)) throw new Error('DB_NAME may only contain letters, numbers, hyphens and underscores')
 if (demoMode) console.warn('*** DEMO MODE: no database is used. Data is stored in a local JSON file and may be lost on restart/redeploy. ***')
-if (!e.ADMIN_PASSWORD && !demoMode) console.warn('WARNING: ADMIN_PASSWORD is not set — the first-run admin password will be "changeme"')
-if (!e.SECRET) console.warn('WARNING: SECRET is not set — admin logins will reset every time the server restarts')
+if (e.ADMIN_PASSWORD && !envPasswordOk) console.warn('WARNING: ADMIN_PASSWORD is ignored: ' + passwordProblem(e.ADMIN_PASSWORD))
+if (!envSecretOk) console.warn(`WARNING: SECRET is ${e.SECRET ? 'too short or a public example value, so it is ignored' : 'not set'} — admin logins will reset every time the server restarts`)
 module.exports = config

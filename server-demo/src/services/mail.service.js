@@ -16,6 +16,7 @@ const mode = mail.resendKey ? 'resend' : transporter ? 'smtp' : 'off'
 if (mode === 'off') console.warn('WARNING: no RESEND_API_KEY or SMTP_HOST set — contact form messages will be saved but not emailed')
 console.log(mode === 'off' ? 'Email notifications: OFF' : `Email notifications: ON via ${mode} (sending to ${mail.to || '(MAIL_TO not set)'})`)
 
+let sent = []
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
 async function sendViaResend(msg) {
@@ -31,6 +32,11 @@ async function sendViaResend(msg) {
     never fail the contact form request; the message is already safely saved in the database. */
 exports.notifyNewMessage = async m => {
   if (mode === 'off' || !mail.to) return
+  // At most 30 emails an hour, so a spam wave can't flood the inbox or use up the email quota. Nothing is lost:
+  // every message is still in the admin dashboard.
+  sent = sent.filter(t => Date.now() - t < 3600 * 1000)
+  if (sent.length >= 30) return console.warn('Email limit reached (30 per hour): message saved in the dashboard, not emailed')
+  sent.push(Date.now())
   const msg = {
     replyTo: m.email,
     subject: `New website message from ${m.name}`,

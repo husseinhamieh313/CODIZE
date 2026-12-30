@@ -62,7 +62,9 @@ async function freePort(port) {
 ;(async () => {
   console.log('Codize REAL mode -> SQL Server "' + process.env.DB_SERVER + '", database "' + process.env.DB_NAME + '", user "' + process.env.DB_USER + '"')
   if (!process.env.DB_PASSWORD) process.env.DB_PASSWORD = await ask('SQL Server password for ' + process.env.DB_USER + ' (typing is hidden): ', { hidden: true })
-  if (!process.env.ADMIN_PASSWORD) process.env.ADMIN_PASSWORD = await ask('Admin dashboard password (only used if no admin exists yet; Enter = codize-demo-2026): ', { hidden: true, fallback: 'codize-demo-2026' })
+  const reset = process.argv.includes('--reset-admin')
+  if (reset) { process.env.RESET_ADMIN = 'true'; delete process.env.ADMIN_PASSWORD }
+  if (!process.env.ADMIN_PASSWORD) process.env.ADMIN_PASSWORD = await ask((reset ? 'NEW admin dashboard password' : 'Admin dashboard password (only used if no safe admin password exists yet') + (reset ? ' (' : '; ') + 'at least 12 characters, Enter = make one for me): ', { hidden: true })
   await freePort(Number(process.env.PORT))
   require('./src/index.js')
 })()

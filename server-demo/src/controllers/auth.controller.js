@@ -1,8 +1,8 @@
 const auth = require('../services/auth.service')
 const limiter = require('../middleware/loginLimiter')
 const clientIp = require('../utils/clientIp')
-exports.login = async (req, res, next) => {
-  try { const token = await auth.login(req.body.password); limiter.reset(clientIp(req)); res.json({ token }) }
-  catch (e) { if (e.status === 401) limiter.fail(clientIp(req)); next(e) }
-}
-exports.changePassword = async (req, res) => { await auth.changePassword(req.body.current, req.body.next); res.json({ ok: true }) }
+const { bearer } = require('../middleware/auth')
+const body = req => req.body || {}
+exports.login = async (req, res) => { const token = await auth.login(body(req).password); limiter.reset(clientIp(req)); res.set('Cache-Control', 'no-store').json({ token }) }
+exports.logout = async (req, res) => { await auth.logout(bearer(req)); res.json({ ok: true }) }
+exports.changePassword = async (req, res) => { const token = await auth.changePassword(body(req).current, body(req).next); limiter.reset(clientIp(req)); res.json({ ok: true, token }) }

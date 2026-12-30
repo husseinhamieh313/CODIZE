@@ -20,12 +20,16 @@ server-demo\.env  (start-real.bat creates it on first run; these are the lines t
    DB_USER=sa
    DB_PASSWORD=<the sa password from step 2>
    DB_NAME=codize
-   ADMIN_PASSWORD=<your admin dashboard password>
+   ADMIN_PASSWORD=<your admin dashboard password, at least 12 characters>
    SECRET=<any long random text>
 
 The server creates the "codize" database, the tables and the starter content by itself on the first start.
 Success looks like:  "Codize server listening on http://localhost:3000"  then  "Database ready"
 (there must be NO "[DEMO MODE]" text).
 Admin dashboard: http://localhost:5173/admin  with your ADMIN_PASSWORD.
+
+Forgot the admin password?  Stop the server, then in server-demo run:  npm run reset-admin
+Before going live: don't let the website use "sa". Run create-app-login.sql in SSMS once, then set
+DB_USER=codize_app and that login's password.
 
 Deploying later: tell Claude where (Azure SQL / Render / etc.) and only the .env values change.

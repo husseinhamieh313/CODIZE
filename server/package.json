@@ -5,8 +5,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node ../server-demo/dev-real.js",
-    "dev": "node ../server-demo/dev-real.js",
-    "dev:mysql-old": "node --watch src/index.js"
+    "dev": "node ../server-demo/dev-real.js"
   },
   "dependencies": {
     "express": "^4.19.2",

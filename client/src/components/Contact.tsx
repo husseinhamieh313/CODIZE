@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Phone, MapPin, Send, ArrowUpRight } from 'lucide-react'
 import { Reveal } from './Reveal'
 import { Toast } from './Toast'
-import { api } from '../api'
+import { api, prepareForm } from '../api'
+import { Honeypot } from './Honeypot'
 import { useContent } from '../content'
 export default function Contact() {
   const { site, sections } = useContent()
@@ -15,7 +16,7 @@ export default function Contact() {
     const form = e.currentTarget, v = new FormData(form)
     setStatus('sending')
     try {
-      await api.send({ name: String(v.get('name')), email: String(v.get('email')), phone: String(v.get('phone')), company: String(v.get('company')), type: String(v.get('type')), message: String(v.get('message')) })
+      await api.send({ name: String(v.get('name')), email: String(v.get('email')), phone: String(v.get('phone')), company: String(v.get('company')), hp_field: String(v.get('hp_field') || ''), type: String(v.get('type')), message: String(v.get('message')) })
       setStatus('idle'); form.reset(); setToast(true)
     } catch (x) { setErr((x as Error).message); setStatus('err') }
   }
@@ -32,7 +33,8 @@ export default function Contact() {
                 <a href={`mailto:${site.email}`} className="mt-8 inline-flex min-h-[44px] items-center gap-2 break-all border-b-2 border-[var(--ink)] pb-1 text-[clamp(20px,2.4vw,30px)] font-semibold tracking-tight transition-colors hover:border-[var(--ink-accent)] hover:text-[var(--ink-accent)]">{site.email}<ArrowUpRight size={22} aria-hidden /></a>
                 <ul className="mt-8 grid gap-3 text-[17px] text-[var(--ink-soft)]">{lines.map((x, k) => <li key={k} className="flex items-center gap-3"><x.i size={18} aria-hidden className="shrink-0 text-[var(--ink-accent)]" />{x.href ? <a href={x.href} className="underline-offset-4 hover:underline">{x.v}</a> : x.v}</li>)}</ul>
               </div>
-              <form onSubmit={submit} className="grid gap-6">
+              <form onFocus={() => { prepareForm().catch(() => {}) }} onSubmit={submit} className="relative grid gap-6">
+                <Honeypot />
                 <div className="grid gap-6 sm:grid-cols-2">
                   <label className="grid gap-1 text-[15px] text-[var(--ink-soft)]">Name<input className="paper-input" name="name" required autoComplete="name" /></label>
                   <label className="grid gap-1 text-[15px] text-[var(--ink-soft)]">Email<input className="paper-input" name="email" type="email" required autoComplete="email" /></label>

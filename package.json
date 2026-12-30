@@ -7,6 +7,7 @@
     "build": "npm --prefix client run build",
     "start": "npm --prefix server-demo start",
     "dev:real": "concurrently -n api,web \"npm --prefix server-demo run dev:real\" \"npm --prefix client run dev\"",
+    "reset-admin": "npm --prefix server-demo run reset-admin",
     "start:real": "npm --prefix server-demo run start:real"
   },
   "devDependencies": {

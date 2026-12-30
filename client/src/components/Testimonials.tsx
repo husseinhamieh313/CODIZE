@@ -3,7 +3,8 @@ import { Send, MessageSquarePlus, Star } from 'lucide-react'
 import { Section } from './Section'
 import { Reveal } from './Reveal'
 import { Toast } from './Toast'
-import { api } from '../api'
+import { api, prepareForm } from '../api'
+import { Honeypot } from './Honeypot'
 import { useContent } from '../content'
 /** Quote blocks with a rule, not avatar-in-gradient-circle cards. */
 export default function Testimonials() {
@@ -17,7 +18,7 @@ export default function Testimonials() {
     const form = e.currentTarget, v = new FormData(form)
     setStatus('sending')
     try {
-      await api.submitTestimonial({ quote: String(v.get('quote')), name: String(v.get('name')), position: String(v.get('position')), company: String(v.get('company')) })
+      await api.submitTestimonial({ quote: String(v.get('quote')), name: String(v.get('name')), position: String(v.get('position')), company: String(v.get('company')), hp_field: String(v.get('hp_field') || '') })
       setStatus('ok'); form.reset(); setToast(true)
     } catch (x) { setErr((x as Error).message); setStatus('err') }
   }
@@ -45,7 +46,8 @@ export default function Testimonials() {
         ) : !showForm ? (
           <div className="flex justify-center"><button onClick={() => setShowForm(true)} className="btn btn-primary !min-h-[44px]"><MessageSquarePlus size={17} />Share your experience</button></div>
         ) : (
-          <form onSubmit={submit} className="grid max-w-xl gap-3.5 rounded-xl border border-brand-line bg-brand-surface/60 p-6">
+          <form onFocus={() => { prepareForm().catch(() => {}) }} onSubmit={submit} className="relative grid max-w-xl gap-3.5 rounded-xl border border-brand-line bg-brand-surface/60 p-6">
+            <Honeypot />
             <p className="mb-1 font-medium">Share your experience</p>
             <label className="grid gap-1.5 text-[13px] text-brand-muted">Your testimonial<textarea className="input" name="quote" rows={3} required /></label>
             <div className="grid gap-3.5 sm:grid-cols-3">

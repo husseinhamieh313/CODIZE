@@ -31,6 +31,7 @@ async function waitReady(s) {
   return false
 }
 const j = (s, p, o = {}, token) => fetch(s.base + p, { ...o, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}), ...(o.headers || {}) }, body: o.body && typeof o.body !== 'string' ? JSON.stringify(o.body) : o.body })
+const tokens = async (s, n) => { const l = []; for (let i = 0; i < n; i++) l.push((await (await j(s, '/api/form-token')).json()).token); await sleep(2700); return l }
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=='
 
 ;(async () => {
@@ -70,8 +71,9 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   check('edit requires a token -> 401', (await j(s, '/api/admin/content/hero', { method: 'PUT', body: newHero })).status === 401)
 
   console.log('\n[5] Contact form + messages')
-  check('invalid contact form -> 400', (await j(s, '/api/contact', { method: 'POST', body: { name: 'A' } })).status === 400)
-  const sent = await j(s, '/api/contact', { method: 'POST', body: { name: 'Ann', email: 'ann@example.com', phone: '123', company: 'Co', type: 'Website', message: 'Hello from the smoke test' } })
+  const ft = await tokens(s, 5)
+  check('invalid contact form -> 400', (await j(s, '/api/contact', { method: 'POST', body: { name: 'A', formToken: ft[0] } })).status === 400)
+  const sent = await j(s, '/api/contact', { method: 'POST', body: { formToken: ft[1], name: 'Ann', email: 'ann@example.com', phone: '123', company: 'Co', type: 'Website', message: 'Hello from the smoke test' } })
   check('valid contact form -> 201', sent.status === 201)
   let msgs = await (await j(s, '/api/admin/messages', {}, token)).json()
   check('message appears in admin list with phone', msgs.length === 1 && msgs[0].phone === '123' && msgs[0].name === 'Ann' && !!msgs[0].id && !!msgs[0].date, JSON.stringify(msgs))
@@ -79,9 +81,9 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   check('message is gone', (await (await j(s, '/api/admin/messages', {}, token)).json()).length === 0)
 
   console.log('\n[6] Testimonials (submit -> review -> approve / dismiss)')
-  check('invalid testimonial -> 400', (await j(s, '/api/testimonials', { method: 'POST', body: { name: 'x' } })).status === 400)
-  check('submit testimonial #1 -> 201', (await j(s, '/api/testimonials', { method: 'POST', body: { quote: 'Great work', name: 'Bob', position: 'CTO', company: 'Acme' } })).status === 201)
-  check('submit testimonial #2 -> 201', (await j(s, '/api/testimonials', { method: 'POST', body: { quote: 'Spam', name: 'Mallory' } })).status === 201)
+  check('invalid testimonial -> 400', (await j(s, '/api/testimonials', { method: 'POST', body: { name: 'x', formToken: ft[2] } })).status === 400)
+  check('submit testimonial #1 -> 201', (await j(s, '/api/testimonials', { method: 'POST', body: { formToken: ft[3], quote: 'Great work', name: 'Bob', position: 'CTO', company: 'Acme' } })).status === 201)
+  check('submit testimonial #2 -> 201', (await j(s, '/api/testimonials', { method: 'POST', body: { formToken: ft[4], quote: 'Spam', name: 'Mallory' } })).status === 201)
   let subs = await (await j(s, '/api/admin/testimonial-submissions', {}, token)).json()
   check('both appear in the review queue (newest first)', subs.length === 2 && subs[0].name === 'Mallory', JSON.stringify(subs))
   const before = (await (await j(s, '/api/content')).json()).testimonials.length
@@ -108,6 +110,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   check('wrong current password -> 403', (await j(s, '/api/admin/password', { method: 'POST', body: { current: 'x', next: 'newpassword1' } }, token)).status === 403)
   check('too-short new password -> 400', (await j(s, '/api/admin/password', { method: 'POST', body: { current: PASS, next: 'short' } }, token)).status === 400)
   check('change password -> 200', (await j(s, '/api/admin/password', { method: 'POST', body: { current: PASS, next: 'newpassword1' } }, token)).status === 200)
+  check('the session from before the change is ended', (await j(s, '/api/admin/messages', {}, token)).status === 401)
   check('old password no longer works', (await j(s, '/api/login', { method: 'POST', body: { password: PASS } })).status === 401)
   check('new password works', (await j(s, '/api/login', { method: 'POST', body: { password: 'newpassword1' } })).status === 200)
 
@@ -122,7 +125,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   console.log('\n[10] Rate limiting still works (per visitor)')
   let last = 0; for (let i = 0; i < 11; i++) last = (await j(s, '/api/testimonials', { method: 'POST', body: {}, headers: { 'true-client-ip': '9.9.9.9' } })).status
   check('11th rapid submission from one visitor -> 429', last === 429, String(last))
-  check('a different visitor is unaffected', (await j(s, '/api/testimonials', { method: 'POST', body: {}, headers: { 'true-client-ip': '8.8.8.8' } })).status === 400)
+  check('a different visitor is unaffected', (await j(s, '/api/testimonials', { method: 'POST', body: {}, headers: { 'true-client-ip': '8.8.8.8' } })).status === 403)
 
   console.log('\n[11] Persistence across a server restart (same data folder)')
   await s.stop()

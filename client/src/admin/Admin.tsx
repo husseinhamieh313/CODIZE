@@ -4,7 +4,7 @@ import {
   Layers, MessageSquareQuote, HelpCircle, Inbox, Lock, LogOut, ExternalLink, Star, Check, X, PanelBottom, ChevronDown, ArrowUp,
   ArrowDown, Trash2, Plus, Search, Undo2, Upload, ImageIcon, Mail, ChevronsUpDown,
 } from 'lucide-react'
-import { api, type Message, type TestimonialSubmission } from '../api'
+import { api, session, type Message, type TestimonialSubmission } from '../api'
 import { assetUrl } from '../lib/assets'
 import { withDefaults } from '../content'
 import type { Content } from '../types'
@@ -238,13 +238,13 @@ function Messages({ list, reload }: { list: Message[]; reload: () => void }) {
         <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full font-display font-semibold ${i % 2 ? 'bg-brand-violet/20 text-brand-accent' : 'bg-brand-mint/10 text-brand-mint'}`}>{(m.name || '?').slice(0, 1).toUpperCase()}</div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3"><b>{m.name}</b><small className="text-brand-muted">{new Date(m.date).toLocaleString()}</small></div>
-          <div className="mt-0.5 flex flex-wrap gap-x-4 text-sm"><a className="text-brand-mint hover:underline" href={`mailto:${m.email}`}>{m.email}</a>{m.phone && <a className="text-brand-mint hover:underline" href={`tel:${m.phone}`}>{m.phone}</a>}</div>
+          <div className="mt-0.5 flex flex-wrap gap-x-4 text-sm"><a className="text-brand-mint hover:underline" href={`mailto:${encodeURIComponent(m.email)}`}>{m.email}</a>{m.phone && <a className="text-brand-mint hover:underline" href={`tel:${m.phone}`}>{m.phone}</a>}</div>
           <p className="mt-0.5 text-xs text-brand-muted">{m.company || 'No company'}, {m.type}</p>
         </div>
       </div>
       <p className="mt-4 whitespace-pre-wrap rounded-xl bg-brand-bg/60 p-4 text-sm leading-relaxed">{m.message}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a className={ib} href={`mailto:${m.email}`}><Mail size={15} />Reply by email</a>
+        <a className={ib} href={`mailto:${encodeURIComponent(m.email)}`}><Mail size={15} />Reply by email</a>
         <button type="button" onBlur={() => setArmed(null)} className={`${ib} ${armed === m.id ? '!border-red-400/60 !text-red-300' : ''}`} onClick={async () => { if (armed !== m.id) return setArmed(m.id); await api.deleteMessage(m.id); setArmed(null); reload() }}><Trash2 size={15} />{armed === m.id ? 'Click again to delete' : 'Delete'}</button>
       </div>
     </article>))}</div>
@@ -269,9 +269,9 @@ function TestimonialRequests({ list, reload, onApproved }: { list: TestimonialSu
 function Password() {
   const [cur, setCur] = useState(''), [nw, setNw] = useState(''), [m, setM] = useState('')
   return (
-    <form className={`${card} grid max-w-md gap-4 p-6`} onSubmit={async e => { e.preventDefault(); try { await api.password(cur, nw); setM('Password changed'); setCur(''); setNw('') } catch (x) { setM((x as Error).message) } }}>
+    <form className={`${card} grid max-w-md gap-4 p-6`} onSubmit={async e => { e.preventDefault(); try { session.set((await api.password(cur, nw)).token); setM('Password changed. Other devices were signed out.'); setCur(''); setNw('') } catch (x) { setM((x as Error).message) } }}>
       <label className="grid gap-1.5 text-[13px] font-medium">Current password<input className="input" type="password" autoComplete="current-password" value={cur} onChange={e => setCur(e.target.value)} /></label>
-      <label className="grid gap-1.5 text-[13px] font-medium">New password<input className="input" type="password" autoComplete="new-password" value={nw} onChange={e => setNw(e.target.value)} /><span className="text-xs font-normal text-brand-muted">At least 8 characters</span></label>
+      <label className="grid gap-1.5 text-[13px] font-medium">New password<input className="input" type="password" autoComplete="new-password" value={nw} onChange={e => setNw(e.target.value)} /><span className="text-xs font-normal text-brand-muted">At least 12 characters</span></label>
       <div className="flex items-center gap-3"><button className="btn btn-primary">Change password</button><span className="text-sm text-brand-mint" role="status">{m}</span></div>
     </form>
   )
@@ -281,7 +281,7 @@ function Login({ onDone }: { onDone: () => void }) {
   const demo = useDemo()
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true)
-    try { const r = await api.login(pw); localStorage.setItem('tk', r.token); onDone() }
+    try { const r = await api.login(pw); session.set(r.token); onDone() }
     catch (x) { setErr((x as Error).message) }
     setBusy(false)
   }
@@ -425,7 +425,7 @@ export default function Admin() {
   }
   const discard = () => { setData({ ...data, ...Object.fromEntries(keys.map(k => [k, clone(saved[k])])) } as Content); flash(true, 'Changes discarded.') }
   const refreshTestimonials = async () => { const c = await api.content(); if (c.testimonials) { setData(d => d && { ...d, testimonials: c.testimonials! }); setSaved(s => s && { ...s, testimonials: clone(c.testimonials!) }) } }
-  const logout = () => { localStorage.removeItem('tk'); setAuthed(false) }
+  const logout = () => { api.logout().catch(() => {}); session.clear(); setAuthed(false); setData(null); setSaved(null); setMsgs([]); setReqs([]) }
   const goTo = (id: string) => { setTab(id); setMobileNavOpen(false); window.scrollTo({ top: 0 }) }
   const current = FLAT_TABS.find(t => t.id === tab)!
   const group = NAV_GROUPS.find(g => g.items.some(i => i.id === tab))

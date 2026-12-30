@@ -19,4 +19,5 @@ server/uploads/*
 server/env.azure.backup
 *.backup
 .secret
+.demo-admin-password
 server-demo/data/

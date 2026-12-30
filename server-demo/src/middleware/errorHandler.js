@@ -7,6 +7,6 @@ exports.errorHandler = (err, req, res, next) => {
   const body = { error: status >= 500 ? 'Server error' : err.message }
   // DEBUG=true in server/.env includes the real error on 500s, for local troubleshooting only —
   // never enable this on a live/public site, since it can reveal internal details.
-  if (status >= 500 && process.env.DEBUG === 'true') { body.debug = err.message; body.stack = err.stack }
+  if (status >= 500 && process.env.DEBUG === 'true' && process.env.NODE_ENV !== 'production' && !process.env.RENDER) { body.debug = err.message; body.stack = err.stack }
   res.status(status).json(body)
 }

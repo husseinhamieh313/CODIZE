@@ -3,18 +3,18 @@ const HttpError = require('../utils/httpError')
 const content = require('./content.service')
 const { demoMode } = require('../config/env')
 const demo = demoMode ? require('../demo/store') : null
-const clip = (v, n) => String(v || '').trim().slice(0, n)
+const { line, block } = require('../utils/text')
 
 /** A visitor's submitted testimonial goes here first, pending review — it never appears on the
     live site until an admin approves it (moved into the `testimonials` content list). */
 exports.submit = async body => {
-  const t = { quote: clip(body.quote, 1000), name: clip(body.name, 100), position: clip(body.position, 100), company: clip(body.company, 100) }
+  const t = { quote: block(body.quote, 1000), name: line(body.name, 100), position: line(body.position, 100), company: line(body.company, 100) }
   if (!t.quote || !t.name) throw new HttpError(400, 'Please fill in your name and your testimonial.')
   if (demo) return demo.addSubmission(t)
   await ready
   await pool.request()
-    .input('quote', sql.NVarChar(sql.MAX), t.quote).input('name', sql.VarChar(100), t.name)
-    .input('position', sql.VarChar(100), t.position).input('company', sql.VarChar(100), t.company)
+    .input('quote', sql.NVarChar(sql.MAX), t.quote).input('name', sql.NVarChar(100), t.name)
+    .input('position', sql.NVarChar(100), t.position).input('company', sql.NVarChar(100), t.company)
     .query('INSERT INTO testimonial_submissions (quote, name, position, company) VALUES (@quote, @name, @position, @company)')
 }
 exports.list = async () => {
