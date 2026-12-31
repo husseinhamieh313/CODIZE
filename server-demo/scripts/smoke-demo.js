@@ -1,5 +1,5 @@
 /* End-to-end smoke test for DEMO_MODE. Boots the real server as a child process (no database, temp data folder),
-   calls the real HTTP API, restarts it to prove persistence, and checks the SQL (non-demo) mode is still wired up.
+   calls the real HTTP API, restarts it to prove persistence, and checks the real (MongoDB) mode is still wired up.
    Run:  npm run test:demo      (from the project root or from server/) */
 const { spawn } = require('child_process')
 const net = require('net')
@@ -154,10 +154,10 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   check('...and that password logs in (not the old "changeme" default)', (await j(s, '/api/login', { method: 'POST', body: { password: generated } })).status === 200 && (await j(s, '/api/login', { method: 'POST', body: { password: 'changeme' } })).status === 401)
   await s.stop()
 
-  console.log('\n[13] Azure/SQL mode is still intact when DEMO_MODE is not set')
-  s = await start({ DB_SERVER: '127.0.0.1', DB_PORT: '1', DB_CONNECT_RETRIES: '1', DB_AUTO_CREATE: 'false', ADMIN_PASSWORD: PASS })
-  const code = await Promise.race([s.exited, sleep(15000).then(() => 'timeout')])
-  check('without DEMO_MODE the server tries the SQL database (and reports failure instead of faking data)', code === 1 && /Startup failed/.test(s.logs()) && !/DEMO MODE/.test(s.logs()), `exit=${code} ${s.logs()}`)
+  console.log('\n[13] Without DEMO_MODE the real database is used')
+  s = await start({ MONGODB_URI: 'mongodb://127.0.0.1:1/', ADMIN_PASSWORD: PASS })
+  const code = await Promise.race([s.exited, sleep(20000).then(() => 'timeout')])
+  check('an unreachable database is reported instead of faking data', code === 1 && /Startup failed/.test(s.logs()) && !/DEMO MODE/.test(s.logs()), `exit=${code} ${s.logs()}`)
   await s.stop()
 
   fs.rmSync(dir, { recursive: true, force: true })

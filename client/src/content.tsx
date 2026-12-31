@@ -7,7 +7,7 @@ export const DEFAULT_FOOTER: FooterCfg = { navTitle: 'Navigate', servicesTitle: 
 export const withDefaults = (d: Partial<Content>): Content => ({ ...(d as Content), footer: { ...DEFAULT_FOOTER, ...(d.footer || {}) } })
 const Ctx = createContext<Content | null>(null)
 export const useContent = (): Content => { const c = useContext(Ctx); if (!c) throw new Error('Content not loaded'); return c }
-/** All site content comes from the backend API (MySQL). No static fallback content. */
+/** All site content comes from the backend API (MongoDB). No static fallback content. */
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [c, setC] = useState<Content | null>(null)
   const [err, setErr] = useState(false)

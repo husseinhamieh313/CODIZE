@@ -4,22 +4,23 @@
   "version": "1.0.0",
   "main": "src/index.js",
   "scripts": {
-    "start": "node dev.js",
+    "start": "node src/index.js",
     "dev": "node --watch dev.js",
     "test:demo": "node scripts/smoke-demo.js",
     "start:real": "node dev-real.js",
     "dev:real": "node dev-real.js",
     "reset-admin": "node dev-real.js --reset-admin",
-    "test:security": "node scripts/security-test.js"
+    "test:security": "node scripts/security-test.js",
+    "test": "node scripts/smoke-demo.js && node scripts/security-test.js"
   },
   "dependencies": {
     "express": "^4.19.2",
     "express-rate-limit": "^7.4.0",
     "helmet": "^7.1.0",
-    "mssql": "^11.0.3",
+    "mongodb": "^7.10.1",
     "nodemailer": "^11.4.1"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

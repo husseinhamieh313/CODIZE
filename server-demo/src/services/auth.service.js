@@ -2,15 +2,19 @@ const contentService = require('./content.service')
 const HttpError = require('../utils/httpError')
 const { publicPasswords, passwordProblem, resetAdmin } = require('../config/env')
 const { hashPassword, verifyPassword, createToken, readToken } = require('../utils/security')
-const KEY = '_admin' // { salt, hash, revoked: { sessionId: expiry } }
+const KEY = '_admin' // { salt, hash, safe: checked against the public passwords, revoked: { sessionId: expiry } }
+
+const newRecord = async pw => ({ ...(await hashPassword(pw)), safe: true })
 
 /** Makes sure a safe admin account exists. Returns why the password was set just now, or '' if it was left alone. */
 exports.ensureAdmin = async initialPassword => {
   const rec = await contentService.get(KEY)
-  let why = !rec ? 'created' : resetAdmin ? 'reset' : ''
+  if (rec?.safe && !resetAdmin) return ''
+  if (!rec) return (await contentService.insertIfMissing(KEY, await newRecord(initialPassword))) ? 'created' : ''
+  let why = resetAdmin ? 'reset' : ''
   // An account still using a password that is published on GitHub is replaced: anybody could log in with it.
   if (!why) for (const pw of publicPasswords) if (await verifyPassword(pw, rec)) { why = 'replaced'; break }
-  if (why) await contentService.set(KEY, await hashPassword(initialPassword))
+  await contentService.set(KEY, why ? await newRecord(initialPassword) : { ...rec, safe: true }) // remember it was checked
   return why
 }
 exports.login = async password => {
@@ -37,7 +41,7 @@ exports.changePassword = async (current, next) => {
   if (!(await verifyPassword(String(current || ''), await contentService.get(KEY)))) throw new HttpError(403, 'Current password is wrong')
   const problem = passwordProblem(String(next || ''))
   if (problem) throw new HttpError(400, problem)
-  const rec = await hashPassword(String(next))
+  const rec = await newRecord(String(next))
   await contentService.set(KEY, rec)
   return createToken(rec)
 }

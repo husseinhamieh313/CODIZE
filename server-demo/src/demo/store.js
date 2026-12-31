@@ -1,16 +1,15 @@
-/** DEMO MODE data store — a drop-in replacement for the SQL tables, kept in one JSON file plus an uploads folder.
+/** DEMO MODE data store — the same functions as db/mongo.js, kept in one JSON file plus an uploads folder.
  *
- *   content       key -> JSON value          (the `content` table; keys starting "_" are private, e.g. admin login)
- *   messages      contact-form submissions   (the `messages` table)
- *   submissions   pending testimonials       (the `testimonial_submissions` table)
- *   uploads       id -> mime, bytes on disk  (the `uploads` table)
+ *   content       key -> JSON value          (keys starting "_" are private, e.g. admin login)
+ *   messages      contact-form submissions
+ *   submissions   pending testimonials
+ *   uploads       id -> mime, bytes on disk
  *
  * Everything is held in memory and written back to disk after each change (write to a temp file, then rename,
  * so a crash can't leave a half-written file). If the folder isn't writable the store keeps working in memory
- * only and says so once. Single process only: that is how the app runs (see the rate-limiter note in the README).
+ * only and says so once. Single process only: that is how the app runs .
  *
- * NOTE: on Render's free tier the filesystem is ephemeral — this file is lost on every restart, redeploy and
- * spin-down, and the site then starts again from seed.json. That is expected for a demo.
+ * NOTE: for trying the site on your own computer only.
  */
 const fs = require('fs')
 const path = require('path')
@@ -55,7 +54,10 @@ function save() {
 exports.getPublic = () => Object.fromEntries(Object.entries(state.content).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, clone(v)]))
 exports.getContent = key => (key in state.content ? clone(state.content[key]) : null)
 exports.setContent = (key, value) => { state.content[key] = clone(value); save() }
-exports.insertContentIfMissing = (key, value) => { if (!(key in state.content)) exports.setContent(key, value) }
+exports.insertContentIfMissing = (key, value) => { if (key in state.content) return false; exports.setContent(key, value); return true }
+exports.contentKeys = () => Object.keys(state.content)
+exports.init = async () => {}
+exports.close = async () => {}
 
 // ---- contact messages ----
 exports.addMessage = m => { state.messages.push({ id: ++state.seq.messages, ...m, date: new Date().toISOString() }); save() }
@@ -83,3 +85,11 @@ exports.findUpload = id => {
   const data = memUploads.get(id) || (() => { try { return fs.readFileSync(path.join(UPLOADS, id)) } catch { return null } })()
   return data ? { mime, data } : null
 }
+
+// ---- limits (memory is enough here: the demo is always one single process) ----
+const limits = new Map()
+const live = key => { const l = limits.get(key); return l && l.expires > Date.now() ? l : null }
+exports.hit = (key, ms) => { const l = live(key) || { count: 0, expires: Date.now() + ms }; l.count++; limits.set(key, l); return l.count }
+exports.clear = key => { limits.delete(key) }
+exports.useOnce = (key, ms) => { if (live(key)) return false; limits.set(key, { count: 1, expires: Date.now() + ms }); return true }
+setInterval(() => { for (const key of limits.keys()) if (!live(key)) limits.delete(key) }, 10 * 60 * 1000).unref()

@@ -13,7 +13,7 @@ export interface Stat { value: number; suffix: string; label: string }
 export interface Step { title: string; description: string }
 export interface Why { title: string; detail: string }
 export interface TechGroup { group: string; items: string[] }
-/** Everything here is stored in MySQL and edited from /admin. Nothing is hardcoded in the UI. */
+/** Everything here is stored in MongoDB and edited from /admin. Nothing is hardcoded in the UI. */
 export interface FooterLink { label: string; url: string }
 export interface FooterCfg { navTitle: string; servicesTitle: string; contactTitle: string; showNav: boolean; showServices: boolean; showContact: boolean; extraTitle: string; extraLinks: FooterLink[]; copyright: string; note: string }
 export interface Content { site: Site; seo: Seo; hero: Hero; nav: NavItem[]; sections: SectionCfg[]; pillars: Pillar[]; stats: Stat[]; services: Service[]; why: Why[]; tech: TechGroup[]; process: Step[]; projects: Project[]; testimonials: Testimonial[]; faq: Faq[]; footer: FooterCfg }

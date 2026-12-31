@@ -1,23 +1,15 @@
-# node_modules
-# .env
-# uploads/*
-# !uploads/.gitkeep
-# client/node_modules
-
-
-
-
-client/node_modules
-server/node_modules
+node_modules
 client/dist
-.env
-server/.env
-server/uploads/*
-!server/uploads/.gitkeep
+.vercel
 
-# secrets and local data - never commit
-server/env.azure.backup
+# Passwords and local data: never commit. Every .env file is ignored, whatever comes after the name.
+.env
+.env.*
+**/.env
+**/.env.*
 *.backup
 .secret
 .demo-admin-password
+server/uploads/*
+!server/uploads/.gitkeep
 server-demo/data/

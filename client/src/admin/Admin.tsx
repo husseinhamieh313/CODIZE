@@ -114,6 +114,7 @@ function ImageInput({ value, onChange }: { value: string; onChange: (v: string) 
   const [busy, setBusy] = useState(false), [err, setErr] = useState('')
   const pick = (file?: File) => {
     if (!file) return
+    if (file.size > 3 * 1024 * 1024) return setErr('Image must be under 3 MB')
     setBusy(true); setErr('')
     const r = new FileReader()
     r.onload = async () => { try { onChange((await api.upload(String(r.result))).url) } catch (x) { setErr((x as Error).message) } setBusy(false) }

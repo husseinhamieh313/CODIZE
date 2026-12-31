@@ -8,7 +8,7 @@ const { mail } = require('../config/env')
 let transporter = null
 if (!mail.resendKey && mail.host) {
   transporter = nodemailer.createTransport({
-    host: mail.host, port: mail.port, secure: mail.secure,
+    host: mail.host, port: mail.port, secure: mail.secure, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
     auth: mail.user ? { user: mail.user, pass: mail.pass } : undefined,
   })
 }
@@ -16,12 +16,12 @@ const mode = mail.resendKey ? 'resend' : transporter ? 'smtp' : 'off'
 if (mode === 'off') console.warn('WARNING: no RESEND_API_KEY or SMTP_HOST set — contact form messages will be saved but not emailed')
 console.log(mode === 'off' ? 'Email notifications: OFF' : `Email notifications: ON via ${mode} (sending to ${mail.to || '(MAIL_TO not set)'})`)
 
-let sent = []
+const store = require('../db')
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
 async function sendViaResend(msg) {
   const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
+    method: 'POST', signal: AbortSignal.timeout(8000),
     headers: { Authorization: `Bearer ${mail.resendKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: mail.from, to: [mail.to], subject: msg.subject, text: msg.text, html: msg.html, reply_to: msg.replyTo }),
   })
@@ -32,11 +32,6 @@ async function sendViaResend(msg) {
     never fail the contact form request; the message is already safely saved in the database. */
 exports.notifyNewMessage = async m => {
   if (mode === 'off' || !mail.to) return
-  // At most 30 emails an hour, so a spam wave can't flood the inbox or use up the email quota. Nothing is lost:
-  // every message is still in the admin dashboard.
-  sent = sent.filter(t => Date.now() - t < 3600 * 1000)
-  if (sent.length >= 30) return console.warn('Email limit reached (30 per hour): message saved in the dashboard, not emailed')
-  sent.push(Date.now())
   const msg = {
     replyTo: m.email,
     subject: `New website message from ${m.name}`,
@@ -51,6 +46,9 @@ exports.notifyNewMessage = async m => {
       `,
   }
   try {
+    // At most 30 emails an hour, so a spam wave can't flood the inbox or use up the email quota. Nothing is lost:
+    // every message is still in the admin dashboard.
+    if (await store.hit('emails', 3600 * 1000) > 30) return console.warn('Email limit reached (30 per hour): message saved in the dashboard, not emailed')
     if (mode === 'resend') await sendViaResend(msg)
     else await transporter.sendMail({ from: mail.from, to: mail.to, ...msg })
   } catch (err) {

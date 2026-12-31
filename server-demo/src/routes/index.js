@@ -12,7 +12,7 @@ const messages = require('../controllers/message.controller')
 const upload = require('../controllers/upload.controller')
 const testimonials = require('../controllers/testimonial.controller')
 
-// Render (and uptime monitors) poll this; it deliberately doesn't touch the database.
+// Uptime monitors poll this; it deliberately doesn't touch the database.
 router.get('/health', (req, res) => res.json({ ok: true, demo: demoMode }))
 
 router.use(rateLimit.general)
@@ -22,8 +22,8 @@ router.param('id', (req, res, next, id) => next(/^\d{1,9}$/.test(id) ? undefined
 // Public
 router.get('/form-token', formGuard.issue)
 router.get('/content', wrap(content.getPublic))
-router.post('/contact', rateLimit.formSubmission, formGuard.check, wrap(messages.create))
-router.post('/testimonials', rateLimit.formSubmission, formGuard.check, wrap(testimonials.submit))
+router.post('/contact', rateLimit.formSubmission, wrap(formGuard.protect(messages.create)))
+router.post('/testimonials', rateLimit.formSubmission, wrap(formGuard.protect(testimonials.submit)))
 router.post('/login', limiter.check, wrap(authCtrl.login))
 
 // Admin (requires a valid session; also enforced in app.js before request bodies are read)

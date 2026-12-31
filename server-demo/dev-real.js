@@ -1,21 +1,14 @@
-// Starts the REAL backend (local SQL Server, no demo mode). Nothing secret is stored in any file:
-// the SQL password is typed into this window each time (input is hidden), unless DB_PASSWORD is already set.
+// Starts the REAL site on this computer, connected to MongoDB. Settings come from server-demo/.env.local or server-demo/.env
+// (git ignores both). Use this to test, or to reset the admin password: npm run reset-admin
 const readline = require('readline')
-// Pull ONLY the email / admin / secret settings from the old server/.env (never its database settings).
-;(() => {
-  const fs = require('fs'), path = require('path')
-  const allow = new Set(['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM', 'MAIL_TO', 'NOTIFY_EMAIL', 'RESEND_API_KEY', 'ADMIN_PASSWORD', 'SECRET'])
-  try {
-    fs.readFileSync(path.join(__dirname, '..', 'server', '.env'), 'utf8').split('\n').forEach(line => {
-      const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/)
-      if (m && allow.has(m[1]) && !process.env[m[1]] && m[2]) process.env[m[1]] = m[2]
-    })
-  } catch { /* no old .env - fine */ }
-  if (!process.env.MAIL_TO && process.env.NOTIFY_EMAIL) process.env.MAIL_TO = process.env.NOTIFY_EMAIL
-})()
+const loadEnv = require('./src/config/loadEnv')
+loadEnv('.env.local')
+loadEnv('.env')
+// Email settings from the old server/.env still work, if they are not set above.
+loadEnv('../server/.env', new Set(['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM', 'MAIL_TO', 'NOTIFY_EMAIL', 'RESEND_API_KEY']))
+if (!process.env.MAIL_TO && process.env.NOTIFY_EMAIL) process.env.MAIL_TO = process.env.NOTIFY_EMAIL
 const d = (k, v) => { if (!process.env[k]) process.env[k] = v }
-d('DEMO_MODE', 'false'); d('DB_SERVER', 'localhost'); d('DB_PORT', '1433'); d('DB_NAME', 'codize-new')
-d('DB_USER', 'sa'); d('DB_AUTO_CREATE', 'false'); d('PORT', '3000')
+process.env.DEMO_MODE = 'false'; d('PORT', '3000')
 
 // A login secret that survives restarts, kept in a local file (never committed; see .gitignore) instead of .env.
 if (!process.env.SECRET) {
@@ -60,8 +53,11 @@ async function freePort(port) {
 }
 
 ;(async () => {
-  console.log('Codize REAL mode -> SQL Server "' + process.env.DB_SERVER + '", database "' + process.env.DB_NAME + '", user "' + process.env.DB_USER + '"')
-  if (!process.env.DB_PASSWORD) process.env.DB_PASSWORD = await ask('SQL Server password for ' + process.env.DB_USER + ' (typing is hidden): ', { hidden: true })
+  if (!process.env.MONGODB_URI || /<[^>]*>/.test(process.env.MONGODB_URI)) {
+    console.log('\nMONGODB_URI is missing or still contains <db_password>.\nPut your MongoDB Atlas connection string in  server-demo/.env.local  (see DEPLOY.md), then start again.')
+    process.exit(1)
+  }
+  console.log('Codize REAL mode -> MongoDB, database "' + (process.env.DB_NAME || 'codize') + '"')
   const reset = process.argv.includes('--reset-admin')
   if (reset) { process.env.RESET_ADMIN = 'true'; delete process.env.ADMIN_PASSWORD }
   if (!process.env.ADMIN_PASSWORD) process.env.ADMIN_PASSWORD = await ask((reset ? 'NEW admin dashboard password' : 'Admin dashboard password (only used if no safe admin password exists yet') + (reset ? ' (' : '; ') + 'at least 12 characters, Enter = make one for me): ', { hidden: true })
