@@ -18,7 +18,9 @@ const envPasswordOk = !!e.ADMIN_PASSWORD && !passwordProblem(e.ADMIN_PASSWORD)
 const envSecretOk = !!e.SECRET && e.SECRET.length >= 16 && !PUBLIC_SECRETS.includes(e.SECRET.toLowerCase())
 // DEMO_MODE=true: run with no database at all. Data lives in a JSON file (see demo/store.js).
 const demoMode = ['true', '1', 'yes'].includes(String(e.DEMO_MODE || '').trim().toLowerCase())
+const adminEmail = String(e.ADMIN_EMAIL || (demoMode ? 'demo@codize.local' : '')).trim().toLowerCase()
 const config = {
+  adminEmail, // the email typed at /admin. Compared on the server only, never sent to the browser
   demoMode,
   // Where demo-mode data is written. On Render's free tier this folder is wiped on restart/redeploy.
   demoDataDir: e.DEMO_DATA_DIR || path.join(__dirname, '..', '..', 'data'),
@@ -66,6 +68,7 @@ if (!/^[\w-]+$/.test(config.mongo.name)) throw new Error('DB_NAME may only conta
 config.configProblems = []
 if (!demoMode && !/^mongodb(\+srv)?:\/\//.test(config.mongo.uri)) config.configProblems.push('MONGODB_URI (the connection string from MongoDB Atlas)')
 if (/<[^>]*>/.test(config.mongo.uri)) config.configProblems.push('MONGODB_URI still contains <...>: put the real password there')
+if (!/^[^\s@]+@[^\s@]+$/.test(adminEmail)) config.configProblems.push('ADMIN_EMAIL (the email you will type at /admin)')
 if (e.VERCEL) {
   if (demoMode) config.configProblems.push('DEMO_MODE cannot be used on Vercel')
   if (!envSecretOk) config.configProblems.push('SECRET (32+ random characters)')

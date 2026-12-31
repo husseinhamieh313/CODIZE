@@ -15,6 +15,7 @@ Online they live in Vercel > Project > Settings > Environment Variables.
 | Name | Needed | Value |
 |---|---|---|
 | `MONGODB_URI` | yes | Connection string from MongoDB Atlas (Connect > Drivers), with the `codize_app` password in it |
+| `ADMIN_EMAIL` | yes | The email you type at `/admin`. Use a private one that is not shown on the website |
 | `ADMIN_PASSWORD` | yes | Your `/admin` password, 12+ characters. Used only the first time the database is filled |
 | `SECRET` | yes | 32+ random characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `DB_NAME` | no | `codize` by default |
@@ -31,7 +32,7 @@ Online they live in Vercel > Project > Settings > Environment Variables.
 ## On Vercel
 
 1. New Project > import this repository. Leave **Root Directory** empty: `vercel.json` has all the build settings.
-2. Add `MONGODB_URI`, `ADMIN_PASSWORD` and `SECRET` before pressing Deploy.
+2. Add `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SECRET` before pressing Deploy.
 3. Open the site, then `/admin`.
 
 If the site says it is unavailable, open Vercel > Logs: a line starting with `Database not ready` says what is wrong.

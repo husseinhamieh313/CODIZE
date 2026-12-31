@@ -8,7 +8,7 @@ const os = require('os')
 const path = require('path')
 
 const SERVER = path.join(__dirname, '..', 'src', 'index.js')
-const PASS = 'demo-test-password', TOKEN_SECRET = 'smoke-test-secret'
+const EMAIL = 'boss@example.com', PASS = 'demo-test-password', TOKEN_SECRET = 'smoke-test-secret'
 let failures = 0, total = 0
 const check = (name, ok, extra = '') => { total++; if (!ok) failures++; console.log(`${ok ? '  PASS' : '  FAIL'}  ${name}${!ok && extra ? '  -> ' + extra : ''}`) }
 const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => res(p)) }) })
@@ -16,7 +16,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 async function start(env = {}) {
   const port = await freePort()
-  const proc = spawn(process.execPath, [SERVER], { env: { PATH: process.env.PATH, PORT: String(port), SECRET: TOKEN_SECRET, ...env }, stdio: ['ignore', 'pipe', 'pipe'] })
+  const proc = spawn(process.execPath, [SERVER], { env: { PATH: process.env.PATH, PORT: String(port), SECRET: TOKEN_SECRET, ADMIN_EMAIL: EMAIL, ...env }, stdio: ['ignore', 'pipe', 'pipe'] })
   let logs = ''
   proc.stdout.on('data', d => (logs += d)); proc.stderr.on('data', d => (logs += d))
   const exited = new Promise(r => proc.on('exit', code => r(code)))
@@ -57,8 +57,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   console.log('\n[3] Authentication')
   check('admin route without a token -> 401', (await j(s, '/api/admin/messages')).status === 401)
   check('admin route with a forged token -> 401', (await j(s, '/api/admin/messages', {}, '9999999999999.deadbeef')).status === 401)
-  check('wrong password -> 401', (await j(s, '/api/login', { method: 'POST', body: { password: 'nope' } })).status === 401)
-  const login = await j(s, '/api/login', { method: 'POST', body: { password: PASS } })
+  check('wrong password -> 401', (await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: 'nope' } })).status === 401)
+  const login = await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: PASS } })
   const { token } = await login.json()
   check('correct password -> 200 + token', login.status === 200 && typeof token === 'string' && token.includes('.'))
 
@@ -111,8 +111,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   check('too-short new password -> 400', (await j(s, '/api/admin/password', { method: 'POST', body: { current: PASS, next: 'short' } }, token)).status === 400)
   check('change password -> 200', (await j(s, '/api/admin/password', { method: 'POST', body: { current: PASS, next: 'newpassword1' } }, token)).status === 200)
   check('the session from before the change is ended', (await j(s, '/api/admin/messages', {}, token)).status === 401)
-  check('old password no longer works', (await j(s, '/api/login', { method: 'POST', body: { password: PASS } })).status === 401)
-  check('new password works', (await j(s, '/api/login', { method: 'POST', body: { password: 'newpassword1' } })).status === 200)
+  check('old password no longer works', (await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: PASS } })).status === 401)
+  check('new password works', (await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: 'newpassword1' } })).status === 200)
 
   console.log('\n[9] CORS (frontend on Vercel, API on Render)')
   const pre = await fetch(s.base + '/api/contact', { method: 'OPTIONS', headers: { origin: 'https://my-site.vercel.app', 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type,authorization' } })
@@ -135,7 +135,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   check('edited content survived', again.hero.eyebrow === 'Edited in demo mode')
   check('approved testimonial survived', again.testimonials.some(t => t.name === 'Bob'))
   check('uploaded image survived', (await fetch(s.base + url)).status === 200)
-  check('changed password survived (env password is first-run only)', (await j(s, '/api/login', { method: 'POST', body: { password: 'newpassword1' } })).status === 200)
+  check('changed password survived (env password is first-run only)', (await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: 'newpassword1' } })).status === 200)
   await s.stop()
 
   console.log('\n[12] Resilience')
@@ -146,12 +146,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   await s.stop()
   s = await start({ ...demoEnv, DEMO_DATA_DIR: '/dev/null/not-a-folder' })
   check('an unwritable data folder falls back to memory-only', await waitReady(s) && /memory only/i.test(s.logs()), s.logs())
-  check('...and editing still works', (await j(s, '/api/admin/content/hero', { method: 'PUT', body: newHero }, (await (await j(s, '/api/login', { method: 'POST', body: { password: PASS } })).json()).token)).status === 200)
+  check('...and editing still works', (await j(s, '/api/admin/content/hero', { method: 'PUT', body: newHero }, (await (await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: PASS } })).json()).token)).status === 200)
   await s.stop()
   s = await start({ DEMO_MODE: 'true', DEMO_DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'codize-demo-')) })
   check('with no ADMIN_PASSWORD a random one is generated and logged', await waitReady(s) && /DEMO MODE admin password .*: \S{10,}/.test(s.logs()), s.logs())
   const generated = (s.logs().match(/admin password .*?: (\S+)/) || [])[1]
-  check('...and that password logs in (not the old "changeme" default)', (await j(s, '/api/login', { method: 'POST', body: { password: generated } })).status === 200 && (await j(s, '/api/login', { method: 'POST', body: { password: 'changeme' } })).status === 401)
+  check('...and that password logs in (not the old "changeme" default)', (await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: generated } })).status === 200 && (await j(s, '/api/login', { method: 'POST', body: { email: EMAIL, password: 'changeme' } })).status === 401)
   await s.stop()
 
   console.log('\n[13] Without DEMO_MODE the real database is used')

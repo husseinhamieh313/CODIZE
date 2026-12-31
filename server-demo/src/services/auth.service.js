@@ -1,7 +1,7 @@
 const contentService = require('./content.service')
 const HttpError = require('../utils/httpError')
-const { publicPasswords, passwordProblem, resetAdmin } = require('../config/env')
-const { hashPassword, verifyPassword, createToken, readToken } = require('../utils/security')
+const { publicPasswords, passwordProblem, resetAdmin, adminEmail } = require('../config/env')
+const { hashPassword, verifyPassword, createToken, readToken, sign, safeEqual } = require('../utils/security')
 const KEY = '_admin' // { salt, hash, safe: checked against the public passwords, revoked: { sessionId: expiry } }
 
 const newRecord = async pw => ({ ...(await hashPassword(pw)), safe: true })
@@ -17,9 +17,12 @@ exports.ensureAdmin = async initialPassword => {
   await contentService.set(KEY, why ? await newRecord(initialPassword) : { ...rec, safe: true }) // remember it was checked
   return why
 }
-exports.login = async password => {
+/** Both parts are always checked, and any mistake gives the same answer in the same time, so nobody can learn which part was right. */
+exports.login = async (email, password) => {
   const rec = await contentService.get(KEY)
-  if (!(await verifyPassword(String(password || ''), rec))) throw new HttpError(401, 'Wrong password')
+  const passwordOk = await verifyPassword(String(password || ''), rec)
+  const emailOk = safeEqual(sign('email:' + String(email || '').trim().toLowerCase()), sign('email:' + adminEmail))
+  if (!passwordOk || !emailOk) throw new HttpError(401, 'Wrong email or password')
   return createToken(rec)
 }
 exports.verify = async token => {

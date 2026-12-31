@@ -1,18 +1,18 @@
 /* Attacks the real server and checks that every attack fails. No database needed.  Run:  npm run test:security */
 const { spawn } = require('child_process'), crypto = require('crypto'), fs = require('fs'), os = require('os'), path = require('path'), net = require('net')
-const ROOT = path.join(__dirname, '..'), PASS = 'a-Str0ng-test-password'
+const ROOT = path.join(__dirname, '..'), PASS = 'a-Str0ng-test-password', EMAIL = 'boss@example.com'
 let failed = 0, total = 0
 const check = (name, ok, extra = '') => { total++; if (!ok) failed++; console.log(`${ok ? '  BLOCKED/OK ' : '  FAILED     '} ${name}${ok ? '' : '  -> ' + extra}`) }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'codize-sec-'))
 const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => res(p)) }) })
 async function boot(env = {}) {
-  const port = await freePort(), p = spawn(process.execPath, [path.join(ROOT, 'src/index.js')], { env: { PATH: process.env.PATH, DEMO_MODE: 'true', PORT: port, DEMO_DATA_DIR: tmp(), ADMIN_PASSWORD: PASS, ...env } })
+  const port = await freePort(), p = spawn(process.execPath, [path.join(ROOT, 'src/index.js')], { env: { PATH: process.env.PATH, DEMO_MODE: 'true', PORT: port, DEMO_DATA_DIR: tmp(), ADMIN_PASSWORD: PASS, ADMIN_EMAIL: EMAIL, ...env } })
   let logs = ''; p.stdout.on('data', d => (logs += d)); p.stderr.on('data', d => (logs += d))
   const base = `http://127.0.0.1:${port}`
   for (let i = 0; i < 60 && !/Database ready/.test(logs); i++) await sleep(100)
   const call = (m, u, body, token, h = {}) => fetch(base + u, { method: m, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}), ...h }, body: body === undefined ? undefined : JSON.stringify(body) })
-  return { base, call, logs: () => logs, login: async pw => (await call('POST', '/api/login', { password: pw })), stop: () => new Promise(r => { p.on('exit', r); p.kill() }) }
+  return { base, call, logs: () => logs, login: async (pw, email = EMAIL) => (await call('POST', '/api/login', { email, password: pw })), stop: () => new Promise(r => { p.on('exit', r); p.kill() }) }
 }
 ;(async () => {
   console.log('\n[1] Can a regular person get into the admin?')
@@ -54,6 +54,17 @@ async function boot(env = {}) {
   await s.stop()
   s = await boot({ DEMO_DATA_DIR: dir, ADMIN_PASSWORD: 'brand-new-password-1' }); check('normal restart keeps the password', (await s.login(PASS)).status === 200); await s.stop()
   s = await boot({ DEMO_DATA_DIR: dir, ADMIN_PASSWORD: 'brand-new-password-1', RESET_ADMIN: 'true' }); check('reset-admin sets a new one', (await s.login('brand-new-password-1')).status === 200 && (await s.login(PASS)).status === 401); await s.stop()
+
+  console.log('\n[3b] Email + password')
+  s = await boot()
+  const time = async (pw, em) => { const t = process.hrtime.bigint(), r = await s.login(pw, em); return { status: r.status, body: await r.text(), ms: Number(process.hrtime.bigint() - t) / 1e6 } }
+  const wrongEmail = await time(PASS, 'other@example.com'), wrongPass = await time('nope-nope-nope'), none = await time(PASS, null)
+  check('right password with a wrong or missing email', wrongEmail.status === 401 && none.status === 401)
+  check('a wrong email and a wrong password get exactly the same answer', wrongEmail.body === wrongPass.body && wrongPass.status === 401, wrongEmail.body + wrongPass.body)
+  check('...in about the same time', Math.abs(wrongEmail.ms - wrongPass.ms) < 60, `${wrongEmail.ms} / ${wrongPass.ms} ms`)
+  check('capital letters or spaces in the email do not matter', (await s.login(PASS, '  Boss@Example.com ')).status === 200)
+  check('the admin email is not visible anywhere public', !(await (await s.call('GET', '/api/content')).text()).includes(EMAIL) && !(await (await s.call('GET', '/api/health')).text()).includes(EMAIL))
+  await s.stop()
 
   console.log('\n[4] Password-guessing bots')
   s = await boot()

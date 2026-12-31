@@ -9,6 +9,6 @@ if (!process.env.ADMIN_PASSWORD && process.env.DEMO_MODE === 'true') {
   try { pw = fs.readFileSync(f, 'utf8').trim() } catch {}
   if (!pw) { pw = require('crypto').randomBytes(12).toString('base64url'); try { fs.writeFileSync(f, pw, { mode: 0o600 }) } catch {} }
   process.env.ADMIN_PASSWORD = pw
-  console.log('Demo admin password (unless you changed it in the dashboard): ' + pw)
+  console.log('Demo admin email: ' + (process.env.ADMIN_EMAIL || 'demo@codize.local') + '\nDemo admin password (unless you changed it in the dashboard): ' + pw)
 }
 require('./src/index.js')

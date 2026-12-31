@@ -278,11 +278,11 @@ function Password() {
   )
 }
 function Login({ onDone }: { onDone: () => void }) {
-  const [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
+  const [email, setEmail] = useState(''), [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
   const demo = useDemo()
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true)
-    try { const r = await api.login(pw); session.set(r.token); onDone() }
+    try { const r = await api.login(email, pw); session.set(r.token); onDone() }
     catch (x) { setErr((x as Error).message) }
     setBusy(false)
   }
@@ -298,8 +298,11 @@ function Login({ onDone }: { onDone: () => void }) {
           <p className="mt-1 text-sm text-brand-muted">Manage your website's content</p>
           {demo && <p className="mt-3 rounded-lg border border-brand-line bg-brand-bg/60 px-3 py-2 text-xs text-brand-muted">{DEMO_NOTE}</p>}
         </div>
+        <label className="mb-4 grid gap-1.5 text-xs text-brand-muted">Email
+          <input className="input" type="email" placeholder="Enter your email" autoComplete="username" autoFocus required value={email} onChange={e => setEmail(e.target.value)} />
+        </label>
         <label className="grid gap-1.5 text-xs text-brand-muted">Password
-          <input className="input" type="password" placeholder="Enter your password" autoComplete="current-password" autoFocus value={pw} onChange={e => setPw(e.target.value)} />
+          <input className="input" type="password" placeholder="Enter your password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} />
         </label>
         {err && <p className="mt-3 text-sm text-red-300" role="alert">{err}</p>}
         <button className="btn btn-primary mt-5 w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
