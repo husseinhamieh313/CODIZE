@@ -8,6 +8,7 @@ export function GhostWord({ text }: { text: string }) {
     const upd = () => {
       const el = ref.current; if (!el) return
       const r = el.parentElement!.getBoundingClientRect()
+      if (r.bottom < -100 || r.top > innerHeight + 100) return   // off screen: nothing to move
       const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight))   // -1..1 around centre
       el.style.transform = `translate3d(${p * -90}px, ${p * 40}px, 0)`
     }

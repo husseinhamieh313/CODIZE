@@ -1,3 +1,4 @@
+import { emailLink } from '../lib/email'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
   LayoutDashboard, Settings, Sparkles, ListTree, Menu as MenuIcon, Briefcase, ThumbsUp, BarChart3, Cpu, GitBranch, FolderKanban,
@@ -21,7 +22,7 @@ const iconField = (hint = 'Shown next to the title'): F => ({ name: 'icon', labe
 const COMPANY: F[] = [{ name: 'name', label: 'Company name' }, { name: 'logo', label: 'Logo', kind: 'image', hint: 'Also used as the browser tab icon' }]
 const CONTACT: F[] = [{ name: 'email', label: 'Email' }, { name: 'phone', label: 'Phone' }, { name: 'location', label: 'Location', wide: true }]
 const SEO: F[] = [{ name: 'title', label: 'Page title', hint: 'Shown in the browser tab and Google results' }, { name: 'description', label: 'Description', kind: 'area', hint: 'One or two sentences for search results' }]
-const SOCIAL: F[] = [{ name: 'label', label: 'Icon', kind: 'select', options: ['linkedin', 'github', 'twitter', 'instagram', 'link'], hint: 'Use "link" for any other network' }, { name: 'title', label: 'Name' }, { name: 'url', label: 'Link', wide: true }]
+const SOCIAL: F[] = [{ name: 'label', label: 'Icon', kind: 'select', options: ['linkedin', 'github', 'twitter', 'instagram', 'tiktok', 'link'], hint: 'Use "link" for any other network' }, { name: 'title', label: 'Name' }, { name: 'url', label: 'Link', wide: true }]
 const HERO_HEAD: F[] = [{ name: 'eyebrow', label: 'Small line above the headline' }, { name: 'title', label: 'Headline' }, { name: 'highlight', label: 'Highlighted part of the headline' }, { name: 'subtitle', label: 'Subtitle', kind: 'area' }]
 const HERO_BTN: F[] = [{ name: 'primaryCta', label: 'Main button text' }, { name: 'secondaryCta', label: 'Second button text' }, { name: 'secondaryHref', label: 'Second button link', hint: 'For example #projects, #testimonials or #contact' }]
 const HERO_TAGS: F[] = [{ name: 'tags', label: 'Tag line', kind: 'list', hint: 'Separate items with commas' }, { name: 'chips', label: 'Floating chips', kind: 'list', hint: 'Up to 2, separated by commas' }]
@@ -239,13 +240,13 @@ function Messages({ list, reload }: { list: Message[]; reload: () => void }) {
         <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full font-display font-semibold ${i % 2 ? 'bg-brand-violet/20 text-brand-accent' : 'bg-brand-mint/10 text-brand-mint'}`}>{(m.name || '?').slice(0, 1).toUpperCase()}</div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3"><b>{m.name}</b><small className="text-brand-muted">{new Date(m.date).toLocaleString()}</small></div>
-          <div className="mt-0.5 flex flex-wrap gap-x-4 text-sm"><a className="text-brand-mint hover:underline" href={`mailto:${encodeURIComponent(m.email)}`}>{m.email}</a>{m.phone && <a className="text-brand-mint hover:underline" href={`tel:${m.phone}`}>{m.phone}</a>}</div>
+          <div className="mt-0.5 flex flex-wrap gap-x-4 text-sm"><a className="text-brand-mint hover:underline" {...emailLink(m.email)}>{m.email}</a>{m.phone && <a className="text-brand-mint hover:underline" href={`tel:${m.phone}`}>{m.phone}</a>}</div>
           <p className="mt-0.5 text-xs text-brand-muted">{m.company || 'No company'}, {m.type}</p>
         </div>
       </div>
       <p className="mt-4 whitespace-pre-wrap rounded-xl bg-brand-bg/60 p-4 text-sm leading-relaxed">{m.message}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a className={ib} href={`mailto:${encodeURIComponent(m.email)}`}><Mail size={15} />Reply by email</a>
+        <a className={ib} {...emailLink(m.email, 'Your message to Codize')}><Mail size={15} />Reply by email</a>
         <button type="button" onBlur={() => setArmed(null)} className={`${ib} ${armed === m.id ? '!border-red-400/60 !text-red-300' : ''}`} onClick={async () => { if (armed !== m.id) return setArmed(m.id); await api.deleteMessage(m.id); setArmed(null); reload() }}><Trash2 size={15} />{armed === m.id ? 'Click again to delete' : 'Delete'}</button>
       </div>
     </article>))}</div>

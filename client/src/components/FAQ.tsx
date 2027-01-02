@@ -3,6 +3,8 @@ import { Plus, Mail } from 'lucide-react'
 import { Section } from './Section'
 import { Reveal } from './Reveal'
 import { useContent } from '../content'
+import { emailLink } from '../lib/email'
+import { CopyEmail } from './CopyEmail'
 export default function FAQ() {
   const { faq, site } = useContent()
   const [open, setOpen] = useState<number | null>(0)
@@ -10,11 +12,11 @@ export default function FAQ() {
     <Section id="faq">
       <div className="mt-10 grid gap-10 lg:grid-cols-[260px_1fr]">
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
-          <div className="gborder relative overflow-hidden rounded-2xl border border-brand-line bg-gradient-to-b from-brand-surface to-brand-surface/40 p-6"><span aria-hidden className="absolute -right-8 -top-8 h-28 w-28 animate-float rounded-full bg-brand-violet/30 blur-2xl" />
+          <div className="gborder relative overflow-hidden rounded-2xl border border-brand-line bg-gradient-to-b from-brand-surface to-brand-surface/40 p-6"><span aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 bg-[radial-gradient(closest-side,rgba(139,92,246,0.32),transparent)]" />
             <div className="mb-3 grid h-10 w-10 place-items-center rounded-lg bg-brand-mint/10 text-brand-mint"><Mail size={18} /></div>
             <p className="mb-1 font-medium">Still have questions?</p>
             <p className="mb-4 text-sm text-brand-muted">We're happy to walk you through anything not covered here.</p>
-            <a href={`mailto:${site.email}`} className="text-sm font-medium text-brand-mint hover:underline">Email us →</a>
+            <div className="relative flex flex-wrap items-center gap-x-5"><a {...emailLink(site.email)} className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-mint hover:underline">Email us →</a><CopyEmail email={site.email} className="text-brand-muted" /></div>
           </div>
         </Reveal>
 

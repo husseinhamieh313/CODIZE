@@ -7,8 +7,8 @@ export function HeroGraphic({ logo, name, chips }: { logo: string; name: string;
       {/* pulse halos */}
       <span aria-hidden className="absolute inset-[22%] animate-pulsering rounded-full border border-brand-mint/40" />
       <span aria-hidden className="absolute inset-[22%] animate-pulsering rounded-full border border-brand-mint/30 [animation-delay:1.5s]" />
-      <div aria-hidden className="absolute inset-[18%] rounded-full bg-brand-emerald/25 blur-3xl" />
-      <div aria-hidden className="absolute bottom-[8%] right-[6%] h-[46%] w-[46%] rounded-full bg-brand-violet/30 blur-3xl" />
+      <div aria-hidden className="absolute inset-[4%] bg-[radial-gradient(closest-side,rgba(18,169,126,0.32),transparent)]" />
+      <div aria-hidden className="absolute -bottom-[6%] -right-[8%] h-[74%] w-[74%] bg-[radial-gradient(closest-side,rgba(139,92,246,0.32),transparent)]" />
 
       {/* outer ring */}
       <svg aria-hidden viewBox="0 0 400 400" className="absolute inset-0 h-full w-full animate-spin-slow">
@@ -32,19 +32,19 @@ export function HeroGraphic({ logo, name, chips }: { logo: string; name: string;
       <img src={assetUrl(logo)} alt={`${name} brand mark`} className="absolute inset-[24%] h-[52%] w-[52%] animate-float rounded-[22%] object-cover shadow-glow ring-1 ring-brand-mint/30 [animation-duration:9s]" />
 
       {/* floating code card */}
-      <div aria-hidden className="absolute -bottom-2 -left-2 hidden w-[58%] animate-float rounded-xl border border-brand-line bg-brand-surface/85 p-3 font-mono text-[10.5px] leading-5 shadow-glow backdrop-blur sm:block [animation-delay:-4s] [animation-duration:11s]">
+      <div aria-hidden className="absolute -bottom-2 -left-2 hidden w-[58%] animate-float rounded-xl border border-brand-line bg-brand-surface/95 p-3 font-mono text-[10.5px] leading-5 shadow-glow sm:block [animation-delay:-4s] [animation-duration:11s]">
         <div className="mb-2 flex gap-1.5"><i className="h-2 w-2 rounded-full bg-brand-mint/70" /><i className="h-2 w-2 rounded-full bg-brand-violet" /><i className="h-2 w-2 rounded-full bg-brand-moss" /></div>
         <div className="overflow-hidden whitespace-nowrap"><div className="animate-[type_2.4s_steps(24)_both] overflow-hidden"><span className="text-brand-muted">const</span> <span className="text-brand-mint">site</span> = <span className="text-brand-text">build</span>()</div></div>
         <div className="overflow-hidden whitespace-nowrap"><div className="animate-[type_2.4s_steps(24)_1.4s_both] overflow-hidden"><span className="text-brand-muted">await</span> <span className="text-brand-text">deploy</span>(<span className="text-brand-accent">'live'</span>)<span className="animate-blink text-brand-mint">▍</span></div></div>
       </div>
 
-      <svg aria-hidden viewBox="0 0 120 120" className="absolute -left-1 top-[6%] hidden h-[26%] w-[26%] animate-spin-slow rounded-full bg-brand-surface/80 backdrop-blur sm:block [animation-duration:22s]">
+      <svg aria-hidden viewBox="0 0 120 120" className="absolute -left-1 top-[6%] hidden h-[26%] w-[26%] animate-spin-slow rounded-full bg-brand-surface/95 sm:block [animation-duration:22s]">
         <defs><path id="circ" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
         <text fontSize="10.5" fill="#7ee8c4" fontFamily="Space Grotesk, sans-serif" fontWeight="600"><textPath href="#circ" textLength="268" lengthAdjust="spacing">CRAFTED WITH CARE • BUILT TO LAST • </textPath></text>
         <circle cx="60" cy="60" r="6" fill="#8B5CF6" />
       </svg>
-      {chips[0] && <span className="absolute right-0 top-[8%] hidden animate-float rounded-full border border-brand-line bg-brand-surface/90 px-3.5 py-2 text-xs text-brand-mint backdrop-blur lg:block [animation-delay:-2s]">{chips[0]}</span>}
-      {chips[1] && <span className="absolute right-[2%] top-[62%] hidden animate-float rounded-full border border-brand-violet/50 bg-brand-surface/90 px-3.5 py-2 text-xs text-brand-accent backdrop-blur lg:block [animation-delay:-7s]">{chips[1]}</span>}
+      {chips[0] && <span className="absolute right-0 top-[8%] hidden animate-float rounded-full border border-brand-line bg-brand-surface/95 px-3.5 py-2 text-xs text-brand-mint lg:block [animation-delay:-2s]">{chips[0]}</span>}
+      {chips[1] && <span className="absolute right-[2%] top-[62%] hidden animate-float rounded-full border border-brand-violet/50 bg-brand-surface/95 px-3.5 py-2 text-xs text-brand-accent lg:block [animation-delay:-7s]">{chips[1]}</span>}
     </div>
   )
 }

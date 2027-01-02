@@ -6,7 +6,6 @@ import { Highlight } from './Squiggle'
 import { HeroGraphic } from './HeroGraphic'
 export default function Hero() {
   const { site, hero, stats } = useContent()
-  const orb1 = useRef<HTMLDivElement>(null)
   const art = useRef<HTMLDivElement>(null)
   // Gentle parallax on scroll; skipped under reduced motion.
   useEffect(() => {
@@ -16,8 +15,7 @@ export default function Hero() {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         const y = window.scrollY
-        if (orb1.current) orb1.current.style.transform = `translate3d(0, ${y * 0.22}px, 0)`
-        if (art.current) art.current.style.transform = `translate3d(0, ${y * 0.08}px, 0)`
+        if (art.current && y < window.innerHeight * 1.5) art.current.style.transform = `translate3d(0, ${y * 0.08}px, 0)`
       })
     }
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -26,8 +24,8 @@ export default function Hero() {
   const words = hero.title.split(' ')
   return (
     <section id="home" className="relative flex min-h-[100svh] flex-col overflow-hidden pt-[104px]">
-      <div ref={orb1} aria-hidden className="pointer-events-none absolute -right-32 top-10 h-[560px] w-[560px] animate-float rounded-full bg-brand-emerald/20 blur-[120px]" />
-      <div aria-hidden className="pointer-events-none absolute -left-24 bottom-10 h-[420px] w-[420px] animate-float rounded-full bg-brand-violet/25 blur-[120px] [animation-delay:-5s]" />
+      <div aria-hidden className="pointer-events-none absolute -right-64 -top-24 h-[820px] w-[820px] bg-[radial-gradient(closest-side,rgba(18,169,126,0.2),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute -left-56 -bottom-24 h-[680px] w-[680px] bg-[radial-gradient(closest-side,rgba(139,92,246,0.2),transparent)]" />
       <div className="wrap relative grid flex-1 items-center gap-6 pb-8 pt-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,.7fr)] lg:gap-4">
         <div className="relative z-10">
           <p className="mb-6 flex animate-in items-center gap-3 text-[15px] text-brand-muted"><span aria-hidden className="h-px w-10 bg-duo-line" />{hero.eyebrow}</p>
@@ -46,7 +44,7 @@ export default function Hero() {
         </div>
       </div>
       {stats.length > 0 && (
-        <div className="relative border-t border-brand-line bg-brand-bg/40 backdrop-blur-sm">
+        <div className="relative border-t border-brand-line bg-brand-bg/60">
           <dl className="wrap grid grid-cols-3 divide-x divide-brand-line">
             {stats.slice(0, 3).map((s, i) => (
               <div key={i} className="flex flex-col-reverse justify-end gap-2 px-3 py-4 first:pl-0 sm:px-8 sm:py-5">

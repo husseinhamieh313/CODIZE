@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 /** Thin gradient bar across the very top of the viewport, filling as the visitor scrolls down the page. */
 export function ScrollProgress() {
-  const [pct, setPct] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement
-      const scrolled = h.scrollTop
-      const max = h.scrollHeight - h.clientHeight
-      setPct(max > 0 ? (scrolled / max) * 100 : 0)
+    let raf = 0
+    const upd = () => {
+      raf = 0
+      const h = document.documentElement, max = h.scrollHeight - h.clientHeight
+      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd) }
+    upd(); window.addEventListener('scroll', on, { passive: true })
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
   }, [])
-  return <div className="fixed left-0 top-0 z-[60] h-[3px] bg-duo-line transition-[width] duration-150 ease-out" style={{ width: `${pct}%` }} />
+  return <div ref={ref} aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-duo-line" style={{ transform: 'scaleX(0)' }} />
 }
