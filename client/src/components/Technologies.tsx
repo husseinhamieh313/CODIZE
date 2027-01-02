@@ -46,7 +46,7 @@ export default function Technologies() {
   return (
     <Section id="tech">
       <div className="mt-10">
-        <div role="tablist" aria-label="Technology categories" onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = (tab + (e.key === 'ArrowRight' ? 1 : -1) + tech.length) % tech.length; setTab(n); (e.currentTarget.children[n] as HTMLElement).focus() } }} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-brand-line bg-brand-surface/60 p-1.5 backdrop-blur">
+        <div role="tablist" aria-label="Technology categories" onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = (tab + (e.key === 'ArrowRight' ? 1 : -1) + tech.length) % tech.length; setTab(n); (e.currentTarget.children[n] as HTMLElement).focus() } }} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-brand-line bg-brand-surface/60 p-1.5">
           {tech.map((t, i) => (
             <button key={t.group} role="tab" aria-selected={tab === i} tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
               className={`relative min-h-[44px] whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition duration-300 ${tab === i ? 'bg-brand-grad text-[#04140d] shadow-glow' : 'text-brand-muted hover:text-brand-text'}`}>

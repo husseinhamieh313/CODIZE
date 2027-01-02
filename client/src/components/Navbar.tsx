@@ -27,7 +27,7 @@ export default function Navbar() {
     return !sec || sec.enabled
   })
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top)] transition duration-300 ${scrolled || open ? 'border-brand-line bg-brand-bg/80 backdrop-blur-xl' : 'border-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 border-b pt-[env(safe-area-inset-top)] transition duration-300 ${scrolled || open ? 'border-brand-line bg-brand-bg/95' : 'border-transparent'}`}>
       <div className="wrap flex h-[72px] items-center justify-between">
         <a href="#home" className="flex min-h-[44px] items-center gap-2.5 font-display text-lg font-semibold">
           <img src={assetUrl(site.logo)} alt={`${site.name} logo`} className="h-9 w-9 rounded-[10px]" />{site.name}

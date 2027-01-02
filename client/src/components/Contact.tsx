@@ -5,6 +5,8 @@ import { Toast } from './Toast'
 import { api, prepareForm } from '../api'
 import { Honeypot } from './Honeypot'
 import { useContent } from '../content'
+import { emailLink } from '../lib/email'
+import { CopyEmail } from './CopyEmail'
 export default function Contact() {
   const { site, sections } = useContent()
   const sec = sections.find(s => s.id === 'contact')
@@ -30,8 +32,9 @@ export default function Contact() {
             <div className="mt-12 grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
               <div>
                 <p className="max-w-sm text-[18px] leading-relaxed text-[var(--ink-soft)]">{sec?.sub}</p>
-                <a href={`mailto:${site.email}`} className="mt-8 inline-flex min-h-[44px] items-center gap-2 break-all border-b-2 border-[var(--ink)] pb-1 text-[clamp(20px,2.4vw,30px)] font-semibold tracking-tight transition-colors hover:border-[var(--ink-accent)] hover:text-[var(--ink-accent)]">{site.email}<ArrowUpRight size={22} aria-hidden /></a>
-                <ul className="mt-8 grid gap-3 text-[17px] text-[var(--ink-soft)]">{lines.map((x, k) => <li key={k} className="flex items-center gap-3"><x.i size={18} aria-hidden className="shrink-0 text-[var(--ink-accent)]" />{x.href ? <a href={x.href} className="underline-offset-4 hover:underline">{x.v}</a> : x.v}</li>)}</ul>
+                <a {...emailLink(site.email)} className="mt-8 inline-flex min-h-[44px] items-center gap-2 break-all border-b-2 border-[var(--ink)] pb-1 text-[clamp(20px,2.4vw,30px)] font-semibold tracking-tight transition-colors hover:border-[var(--ink-accent)] hover:text-[var(--ink-accent)]">{site.email}<ArrowUpRight size={22} aria-hidden /></a>
+                <div className="mt-2"><CopyEmail email={site.email} className="text-[var(--ink-soft)]" /></div>
+                <ul className="mt-6 grid gap-3 text-[17px] text-[var(--ink-soft)]">{lines.map((x, k) => <li key={k} className="flex items-center gap-3"><x.i size={18} aria-hidden className="shrink-0 text-[var(--ink-accent)]" />{x.href ? <a href={x.href} className="underline-offset-4 hover:underline">{x.v}</a> : x.v}</li>)}</ul>
               </div>
               <form onFocus={() => { prepareForm().catch(() => {}) }} onSubmit={submit} className="relative grid gap-6">
                 <Honeypot />

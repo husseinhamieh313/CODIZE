@@ -20,7 +20,7 @@ export default {
       pulsering: { '0%': { transform: 'scale(.9)', opacity: .5 }, '100%': { transform: 'scale(1.5)', opacity: 0 } },
       type: { from: { width: '0' }, to: { width: '100%' } },
       blink: { '50%': { opacity: 0 } },
-      rise: { from: { opacity: 0, transform: 'translateY(.6em) rotate(2deg)', filter: 'blur(6px)' }, to: { opacity: 1, transform: 'none', filter: 'blur(0)' } },
+      rise: { from: { opacity: 0, transform: 'translateY(.6em) rotate(2deg)' }, to: { opacity: 1, transform: 'none' } },
       scan: { '0%': { transform: 'translateY(-10%)', opacity: 0 }, '50%': { opacity: 1 }, '100%': { transform: 'translateY(110%)', opacity: 0 } },
     },
     animation: {
